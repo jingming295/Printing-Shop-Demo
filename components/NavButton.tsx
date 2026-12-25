@@ -1,7 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { Button, ButtonProps } from "@/components/ui/button";
+import { useNavigate } from "@/hooks/useNavigate";
 
 interface NavButtonProps extends ButtonProps
 {
@@ -11,9 +11,9 @@ interface NavButtonProps extends ButtonProps
 
 export function NavButton({ href, children, ...props }: NavButtonProps)
 {
-    const router = useRouter();
+    const navigate = useNavigate();
     return (
-        <Button {...props} onClick={() => router.push(href)}>
+        <Button {...props} onClick={() => navigate(href)}>
             {children}
         </Button>
     );

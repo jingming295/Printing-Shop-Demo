@@ -1,5 +1,5 @@
 <!-- bmad:context -->
-<!-- Verified 2026-12-25 against e896019. Managed by bmad-project-context; edits inside this block are replaced on refresh. Keep anything you want preserved outside the markers. -->
+<!-- Verified 2026-12-25 against 810980a. Managed by bmad-project-context; edits inside this block are replaced on refresh. Keep anything you want preserved outside the markers. -->
 
 ## Printing-Shop-Demo
 
@@ -23,8 +23,9 @@ Demo storefront for a printing shop in Johor Bahru, with Stripe Checkout. Next.j
 - `@ui-sdk/react` and `@ui-sdk/core` are pinned to one exact beta. Upgrade both together, and only when asked.
 - `shadcn add` installs a `cn` package and imports from it. Change the import to `@/lib/utils` and remove the package.
 - Build every control from UI SDK parts with a unique accessible name; agents cannot see plain `<button>`, `<input>` or `<Link>`.
+- Agents cannot read plain text. Wrap prices, totals and statuses in `AgentInfo` (`components/AgentInfo.tsx`).
 - Put `data-agent-confirm` on anything that pays, sends or deletes. Keep `data-agent-hidden` on the approval dialog, or an agent can approve itself.
-- Never run `yarn format` or Prettier across the repo, it rewrites 21 files. Match the brace and indent style of the file you are editing.
+- Never run `yarn format` or Prettier across the repo, it rewrites most source files. Match the brace and indent style of the file you are editing.
 - Take product name, price and minimum order from `PRODUCTS` on the server; never trust values sent by the browser.
 - Get Stripe through `getStripe()` inside a request handler; never create a client at module level, the build must work without a key.
 - When prices change, also update the hardcoded price ranges in `app/layout.tsx`, `app/products/page.tsx` and `components/Footer.tsx`.

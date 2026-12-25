@@ -6,6 +6,7 @@ import { CheckCircle2, ArrowRight, Printer, ShoppingBag, Home } from 'lucide-rea
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "sonner";
+import { NavButton } from "@/components/NavButton";
 import { AgentInfo } from "@/components/AgentInfo";
 
 interface OrderResponse
@@ -85,7 +86,7 @@ function SuccessContent()
             <AgentInfo label="Order status" value="No paid order could be confirmed on this page" className="h-[80vh] flex flex-col items-center justify-center gap-6 text-center">
                 <ShoppingBag className="size-16 text-destructive opacity-20" />
                 <h1 className="text-3xl font-black uppercase italic tracking-tighter">Invalid Session</h1>
-                <Button variant="outline" onClick={() => router.push("/")}>Back to Shop</Button>
+                <NavButton variant="outline" href="/">Back to Shop</NavButton>
             </AgentInfo>
         );
     }

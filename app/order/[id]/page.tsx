@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { useParams, useRouter } from "next/navigation"; // 换成 Next 路由
+import { useParams } from "next/navigation"; // 换成 Next 路由
 import { PRODUCTS } from "@/constants/products";
 import
 {
@@ -19,6 +19,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { NavButton } from "@/components/NavButton";
 import { AgentInfo } from "@/components/AgentInfo";
 import { describePrice } from "@/lib/pricing";
 import { UploadArea } from "./UploadArea";
@@ -28,7 +29,6 @@ import { cn } from "@/lib/utils";
 const Order = () =>
 {
     const params = useParams();
-    const router = useRouter();
     const id = params?.id as string;
 
     const product = PRODUCTS.find((p) => p.id === id?.trim());
@@ -42,7 +42,7 @@ const Order = () =>
         return (
             <div className="flex h-[70vh] flex-col items-center justify-center gap-4">
                 <h2 className="text-2xl font-black italic opacity-20 uppercase">Product Not Found</h2>
-                <Button onClick={() => router.push("/products")}>Back to Catalog</Button>
+                <NavButton href="/products">Back to Catalog</NavButton>
             </div>
         );
     }
@@ -126,14 +126,14 @@ const Order = () =>
     return (
         <div className="container mx-auto px-4 py-8 md:py-24 max-w-6xl">
             {/* 1. 顶部返回 - 极简风格 */}
-            <Button
+            <NavButton
                 variant="ghost"
                 className="mb-8 group text-muted-foreground hover:text-primary transition-colors"
-                onClick={() => router.push("/products")}
+                href="/products"
             >
                 <ChevronLeft className="mr-2 size-4 transition-transform group-hover:-translate-x-1" />
                 <span className="text-xs font-bold uppercase tracking-widest">Back to Products</span>
-            </Button>
+            </NavButton>
 
             <div className="grid lg:grid-cols-2 gap-10 md:gap-20 items-start">
 

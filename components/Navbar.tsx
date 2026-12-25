@@ -14,6 +14,7 @@ import
     SheetTitle,
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { useNavigate } from "@/hooks/useNavigate";
 import { siteConfig } from "@/config/site";
 import { ModeToggle } from "./mode-toggle";
 
@@ -21,6 +22,16 @@ export function Navbar()
 {
     const [isOpen, setIsOpen] = useState(false);
     const pathname = usePathname();
+    const navigate = useNavigate();
+
+    // 真人点击照常走 Link；AI 点击则等新页面显示后再告诉它完成
+    const handleNavClick = (href: string): React.ComponentProps<typeof ButtonPrimitive>["onClick"] => (event, { source }) =>
+    {
+        setIsOpen(false);
+        if (source !== "agent") return;
+        event.preventDefault();
+        return navigate(href);
+    };
 
     const navLinks = [
         { href: "/", label: "Home" },
@@ -53,6 +64,7 @@ export function Navbar()
                                 <ButtonPrimitive
                                     key={link.href}
                                     render={<Link href={link.href} />}
+                                    onClick={handleNavClick(link.href)}
                                     className={cn(
                                         "text-sm font-medium transition-colors relative py-1 px-1",
                                         isActive
@@ -120,7 +132,7 @@ export function Navbar()
                                 <ButtonPrimitive
                                     key={link.href}
                                     render={<Link href={link.href} />}
-                                    onClick={() => setIsOpen(false)}
+                                    onClick={handleNavClick(link.href)}
                                     className={cn(
                                         "flex items-center justify-between px-4 py-4 rounded-xl text-sm font-semibold transition-all",
                                         pathname === link.href
