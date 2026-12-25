@@ -46,6 +46,7 @@ const Order = () =>
     }
 
     const totalPrice = (product.pricing.unitPrice * (quantity || 0)).toFixed(2);
+    const unitFor = (count: number) => (count === 1 ? product.specs.unit : product.specs.unitPlural);
     const totalItems = product.specs.qtyPerUnit * (quantity || 0);
     const isInvalid = !product || isNaN(quantity) || quantity < product.specs.minOrder;
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) =>
@@ -177,7 +178,7 @@ const Order = () =>
                                             Step 2: Config Quantity
                                         </Label>
                                         <Badge variant="secondary" className="font-black text-[10px] rounded-full">
-                                            MIN: {product.specs.minOrder} {product.specs.unit}s
+                                            MIN: {product.specs.minOrder} {unitFor(product.specs.minOrder)}
                                         </Badge>
                                     </div>
 
@@ -197,7 +198,7 @@ const Order = () =>
                                             />
                                         </div>
                                         <div className="text-muted-foreground/40 font-black italic text-2xl md:text-4xl uppercase tracking-tighter shrink-0">
-                                            {product.specs.unit}s
+                                            {unitFor(quantity)}
                                         </div>
                                     </div>
 
@@ -243,7 +244,7 @@ const Order = () =>
                             size="lg"
                             disabled={isInvalid || quantity === 0 || isSubmitting}
                             onClick={handleProcessOrder}
-                            data-agent-confirm={file ? `Go to payment: ${quantity} ${product.specs.unit} of ${product.name}, RM ${totalPrice} in total.` : undefined}
+                            data-agent-confirm={file ? `Go to payment: ${quantity} ${unitFor(quantity)} of ${product.name}, RM ${totalPrice} in total.` : undefined}
                             className={cn(
                                 "w-full h-20 md:h-28 text-2xl md:text-3xl font-black rounded-[2rem] shadow-2xl transition-all gap-4 overflow-hidden relative group",
                                 !isInvalid && !isSubmitting && "bg-primary hover:bg-primary/90 hover:scale-[1.02] shadow-primary/20"

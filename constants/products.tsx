@@ -17,6 +17,7 @@ export const PRODUCTS = [
             size: "90mm x 54mm",
             material: "260gsm Art Card",
             unit: "Box",        // 单位：盒
+            unitPlural: "Boxes",
             qtyPerUnit: 100,    // 每盒 100 张
             minOrder: 2,        // 最少起订 2 盒
             leadTime: "2-3 Days"
@@ -37,6 +38,7 @@ export const PRODUCTS = [
             size: "2.5ft x 6.5ft",
             material: "Synthetic Paper",
             unit: "Set",
+            unitPlural: "Sets",
             qtyPerUnit: 1,
             minOrder: 1,
             leadTime: "1-2 Days"
@@ -57,6 +59,7 @@ export const PRODUCTS = [
             size: "210mm x 297mm",
             material: "128gsm Art Paper",
             unit: "pcs",
+            unitPlural: "pcs",
             qtyPerUnit: 1,
             minOrder: 500,
             leadTime: "3-5 Days"
@@ -77,6 +80,7 @@ export const PRODUCTS = [
             size: "420mm x 594mm",
             material: "180gsm Photo Paper",
             unit: "pcs",
+            unitPlural: "pcs",
             qtyPerUnit: 1,
             minOrder: 10,
             leadTime: "1-2 Days"
@@ -97,6 +101,7 @@ export const PRODUCTS = [
             size: "A3 Sheet Size",
             material: "Waterproof Vinyl",
             unit: "Sheet",
+            unitPlural: "Sheets",
             qtyPerUnit: 1,
             minOrder: 10,
             leadTime: "2-3 Days"
@@ -117,6 +122,7 @@ export const PRODUCTS = [
             size: "80mm x 155mm (Long)",
             material: "128gsm Matt Art Paper",
             unit: "Pack",        // 单位：包/叠
+            unitPlural: "Packs",
             qtyPerUnit: 10,      // 每包 10 个
             minOrder: 50,        // 最少起订 50 包
             leadTime: "5-7 Days"
@@ -137,6 +143,7 @@ export const PRODUCTS = [
             size: "79mm x 154mm",
             material: "140gsm Linen Paper",
             unit: "Pack",
+            unitPlural: "Packs",
             qtyPerUnit: 5,       // 每包 5 个
             minOrder: 100,
             leadTime: "5-7 Days"
