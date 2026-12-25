@@ -12,6 +12,7 @@ const fontMono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" })
 
 // 1. 深度 SEO 配置：让爬虫一眼爱上你
 export const metadata: Metadata = {
+  metadataBase: new URL("https://printingdemo.bytespheres.com"),
   title: "Best Printing Shop in Mount Austin, JB | ByteSphere Printing",
   description: "Looking for 'print nearby Mount Austin'? ByteSphere offers premium digital printing, banners & business cards in Johor Bahru. Fast 24h turnaround.",
   keywords: [
@@ -27,7 +28,7 @@ export const metadata: Metadata = {
     description: "The most reliable printing partner in Mount Austin, Johor Bahru. High-quality results, every time.",
     url: "https://printingdemo.bytespheres.com/",
     siteName: "ByteSphere Printing Shop",
-    images: [{ url: "/icon.png" }], // 必须有图，分享到 WhatsApp/FB 才好看
+    images: [{ url: "/logo-seo.png" }], // 必须有图，分享到 WhatsApp/FB 才好看
     locale: "en_MY",
     type: "website",
   },

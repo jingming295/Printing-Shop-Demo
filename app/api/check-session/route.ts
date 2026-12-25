@@ -1,7 +1,5 @@
 import { NextResponse } from "next/server";
-import Stripe from "stripe";
-
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || "");
+import { getStripe } from "@/lib/stripe";
 
 export async function GET(req: Request)
 {
@@ -15,7 +13,7 @@ export async function GET(req: Request)
 
     try
     {
-        const session = await stripe.checkout.sessions.retrieve(sessionId);
+        const session = await getStripe().checkout.sessions.retrieve(sessionId);
         return NextResponse.json({
             status: session.payment_status,
             customer: session.customer_details?.name,

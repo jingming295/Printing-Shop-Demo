@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useParams, useRouter } from "next/navigation"; // 换成 Next 路由
 import { PRODUCTS } from "@/constants/products";
 import
@@ -80,38 +80,35 @@ const Order = () =>
             const response = await fetch("/api/create-checkout-session", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
+                // 价格由后端按商品表计算，这里只传买什么、买多少
                 body: JSON.stringify({
                     productId: product.id,
-                    productName: product.name,
-                    amount: product.pricing.unitPrice, // 传入 RM 数值，后端会乘 100
                     quantity: quantity,
                 }),
             });
 
             const data = await response.json();
 
-            if (!response.ok)
+            if (!response.ok || !data.url)
             {
                 throw new Error(data.error || "Failed to create checkout session");
             }
 
-            if (data.url)
-            {
-                // 成功后跳转到 Stripe 托管页面
-                window.location.href = data.url;
-            }
+            // 成功后跳转到 Stripe 托管页面
+            window.location.href = data.url;
         };
 
+        const payment = processPayment();
+
         // 使用 toast.promise 包裹请求
-        toast.promise(processPayment(), {
+        toast.promise(payment, {
             loading: "Preparing secure checkout...",
             success: "Redirecting to Stripe...",
             error: (err) => `Checkout error: ${err.message}`,
         });
 
-        // 注意：这里不需要手动 setSubmitting(false)，
-        // 因为 window.location.href 会导致页面离开。
-        // 如果请求报错，toast.promise 的 error 会触发。
+        // 成功时页面会跳走；失败时要恢复按钮，否则会一直转圈
+        payment.catch(() => setIsSubmitting(false));
     };
 
     return (

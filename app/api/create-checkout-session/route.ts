@@ -1,41 +1,51 @@
 import { NextResponse } from "next/server";
-import Stripe from "stripe";
-
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || "", {
-    apiVersion: "2026-03-25.dahlia", // 确保版本一致
-});
+import { PRODUCTS } from "@/constants/products";
+import { getStripe } from "@/lib/stripe";
 
 export async function POST(req: Request)
 {
     try
     {
-        const body = await req.json();
-        const { productId, amount, quantity, productName } = body;
+        const body = await req.json().catch(() => null);
+        const quantity = body?.quantity;
 
-        // 打印一下，看看这行到底拿到了什么
-        console.log("DOMAIN URL:", process.env.CLIENT_URL);
+        // 品名和价格一律以服务端商品表为准，不信任浏览器传来的值
+        const product = PRODUCTS.find((p) => p.id === body?.productId);
+        if (!product)
+        {
+            return NextResponse.json({ error: "Unknown product" }, { status: 400 });
+        }
 
-        // 增加保底逻辑，防止变量为空导致错误
-        const YOUR_DOMAIN = process.env.CLIENT_URL || "http://localhost:3000";
+        if (!Number.isInteger(quantity) || quantity < product.specs.minOrder)
+        {
+            return NextResponse.json(
+                { error: `Quantity must be a whole number of at least ${product.specs.minOrder}` },
+                { status: 400 }
+            );
+        }
 
-        const session = await stripe.checkout.sessions.create({
+        // 没配 CLIENT_URL 时跳回发起请求的站点
+        const YOUR_DOMAIN =
+            process.env.CLIENT_URL || req.headers.get("origin") || new URL(req.url).origin;
+
+        const session = await getStripe().checkout.sessions.create({
             payment_method_types: ["card"], // 建议显式加上
             line_items: [
                 {
                     price_data: {
                         currency: "myr",
                         product_data: {
-                            name: productName || `Order`,
+                            name: product.name,
                         },
-                        unit_amount: Math.round(amount * 100),
+                        unit_amount: Math.round(product.pricing.unitPrice * 100),
                     },
-                    quantity: quantity || 1,
+                    quantity,
                 },
             ],
             mode: "payment",
             // 确保这里的 URL 拼接出来是绝对路径
             success_url: `${YOUR_DOMAIN}/success?session_id={CHECKOUT_SESSION_ID}`,
-            cancel_url: `${YOUR_DOMAIN}/order/${productId}`,
+            cancel_url: `${YOUR_DOMAIN}/order/${product.id}`,
         });
 
         return NextResponse.json({ url: session.url });
