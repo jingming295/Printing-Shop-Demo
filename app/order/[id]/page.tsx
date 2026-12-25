@@ -176,7 +176,7 @@ const Order = () =>
                                         <div className="relative flex-1">
                                             <Input
                                                 type="number"
-                                                value={quantity === 0 ? "" : quantity}
+                                                value={quantity === 0 ? "" : String(quantity)}
                                                 onChange={handleInputChange}
                                                 onBlur={handleBlur}
                                                 className={cn(
