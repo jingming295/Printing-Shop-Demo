@@ -10,6 +10,6 @@ export function getStripe()
     }
 
     return new Stripe(key, {
-        apiVersion: "2026-03-25.dahlia", // 确保版本一致
+        apiVersion: "2026-12-16.endive", // 确保版本一致
     });
 }

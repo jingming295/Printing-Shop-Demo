@@ -29,7 +29,7 @@ export async function POST(req: Request)
             process.env.CLIENT_URL || req.headers.get("origin") || new URL(req.url).origin;
 
         const session = await getStripe().checkout.sessions.create({
-            payment_method_types: ["card"], // 建议显式加上
+            allowed_payment_method_types: ["card"], // 建议显式加上
             line_items: [
                 {
                     price_data: {
