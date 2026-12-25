@@ -6,6 +6,7 @@ import { CheckCircle2, ArrowRight, Printer, ShoppingBag, Home } from 'lucide-rea
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "sonner";
+import { AgentInfo } from "@/components/AgentInfo";
 
 interface OrderResponse
 {
@@ -70,10 +71,10 @@ function SuccessContent()
     if (status === 'loading')
     {
         return (
-            <div className="h-[80vh] flex flex-col items-center justify-center gap-6">
+            <AgentInfo label="Order status" value="Checking the payment, not confirmed yet" className="h-[80vh] flex flex-col items-center justify-center gap-6">
                 <div className="size-20 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
                 <h2 className="italic font-black text-2xl tracking-tighter uppercase animate-pulse">Verifying...</h2>
-            </div>
+            </AgentInfo>
         );
     }
 
@@ -81,11 +82,11 @@ function SuccessContent()
     if (status === 'error')
     {
         return (
-            <div className="h-[80vh] flex flex-col items-center justify-center gap-6 text-center">
+            <AgentInfo label="Order status" value="No paid order could be confirmed on this page" className="h-[80vh] flex flex-col items-center justify-center gap-6 text-center">
                 <ShoppingBag className="size-16 text-destructive opacity-20" />
                 <h1 className="text-3xl font-black uppercase italic tracking-tighter">Invalid Session</h1>
                 <Button variant="outline" onClick={() => router.push("/")}>Back to Shop</Button>
-            </div>
+            </AgentInfo>
         );
     }
 
@@ -99,13 +100,13 @@ function SuccessContent()
                 <CardContent className="p-0">
 
                     {/* 顶部蓝色横幅 */}
-                    <div className="bg-primary p-10 flex flex-col items-center text-primary-foreground relative">
+                    <AgentInfo label="Order status" value={`Order placed, RM ${orderInfo?.amount.toFixed(2)} paid`} className="bg-primary p-10 flex flex-col items-center text-primary-foreground relative">
                         <CheckCircle2 className="size-16 mb-4 fill-primary-foreground/10" />
                         <h1 className="text-3xl font-black italic tracking-tighter text-center leading-none">ORDER PLACED</h1>
                         <p className="opacity-80 text-xs mt-3 font-bold uppercase tracking-[0.2em]">
                             Thank you, {orderInfo?.customer}
                         </p>
-                    </div>
+                    </AgentInfo>
 
                     <div className="p-8 space-y-8">
                         {/* 订单明细：保持圆润感但不过火 */}

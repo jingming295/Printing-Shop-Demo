@@ -6,6 +6,8 @@ import { PRODUCTS } from "@/constants/products";
 import { ArrowRight, Zap, Globe, CheckCircle, MessageCircle } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { NavButton } from "@/components/NavButton";
+import { AgentInfo } from "@/components/AgentInfo";
+import { describePrice } from "@/lib/pricing";
 
 // 1. 既然变回了服务端组件，Metadata 就可以写在这里了，对 SEO 极好
 export const metadata: Metadata = {
@@ -102,12 +104,12 @@ export default function Page()
 
                 <div className="w-full sm:w-3/5 p-6 md:p-8 flex flex-col justify-between space-y-4">
                   <div className="space-y-3">
-                    <div className="flex items-center gap-3">
+                    <AgentInfo label={`Price of ${p.name}`} value={describePrice(p)} className="flex items-center gap-3">
                       <div className="scale-75 md:scale-100">{p.icon}</div>
                       <h3 className="text-xl md:text-2xl font-black group-hover:text-primary transition-colors uppercase">
                         {p.name}
                       </h3>
-                    </div>
+                    </AgentInfo>
                     <p className="text-sm text-muted-foreground leading-relaxed">
                       {p.desc}
                     </p>

@@ -6,6 +6,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ChevronsRight, ShoppingCart } from "lucide-react";
 import { NavButton } from "@/components/NavButton";
+import { AgentInfo } from "@/components/AgentInfo";
+import { describePrice } from "@/lib/pricing";
 
 // 1. 注入产品页专属 SEO - 包含所有核心关键词
 export const metadata: Metadata = {
@@ -58,11 +60,11 @@ export default function Products()
                         </Link>
 
                         {/* 产品名称 */}
-                        <div className="mt-3 md:mt-5 mb-3 md:mb-5 px-1 flex flex-col items-center">
+                        <AgentInfo label={`Price of ${p.name}`} value={describePrice(p)} className="mt-3 md:mt-5 mb-3 md:mb-5 px-1 flex flex-col items-center">
                             <h3 className="text-xs md:text-lg font-black tracking-tight text-foreground text-center line-clamp-2 uppercase leading-tight min-h-[2rem] md:min-h-[2.5rem]">
                                 {p.name}
                             </h3>
-                        </div>
+                        </AgentInfo>
 
                         {/* 按钮 - 替换为局部 Client 组件 NavButton */}
                         <NavButton

@@ -15,6 +15,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { FileInput, FileInputDropzone, FileInputTrigger } from "@ui-sdk/react/file-input";
 import { toast } from "sonner";
+import { AgentInfo } from "@/components/AgentInfo";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -148,7 +149,7 @@ export const UploadArea = ({ file, setFile, productSize, onOpenEditor }: UploadA
                                     </div>
 
                                     {/* 底部文件信息条 - 改为通透色 */}
-                                    <div className="h-24 bg-primary text-primary-foreground flex items-center justify-between px-8">
+                                    <AgentInfo label="Artwork file" value={`${file.name} is chosen and ready`} className="h-24 bg-primary text-primary-foreground flex items-center justify-between px-8">
                                         <div className="flex items-center gap-4 overflow-hidden">
                                             <div className="p-3 bg-white/20 rounded-xl">
                                                 {file.type.startsWith("image/") ? <ImageIcon className="size-6" /> : <FileText className="size-6" />}
@@ -161,7 +162,7 @@ export const UploadArea = ({ file, setFile, productSize, onOpenEditor }: UploadA
                                         <Badge variant="outline" className="border-white/40 text-white font-black italic px-3">
                                             {file.name.split('.').pop()?.toUpperCase()}
                                         </Badge>
-                                    </div>
+                                    </AgentInfo>
                                 </CardContent>
                             </Card>
                         )}

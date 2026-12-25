@@ -19,6 +19,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { AgentInfo } from "@/components/AgentInfo";
+import { describePrice } from "@/lib/pricing";
 import { UploadArea } from "./UploadArea";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -153,7 +155,7 @@ const Order = () =>
                 {/* 右侧：配置区 - 移除 bg-white */}
                 <div className="flex flex-col space-y-8">
                     {/* 产品标题区 */}
-                    <div className="space-y-4">
+                    <AgentInfo label={`Price of ${product.name}`} value={describePrice(product)} className="space-y-4">
                         <Badge variant="outline" className="text-primary border-primary/20 bg-primary/5 uppercase italic font-black px-3 py-1 text-[10px]">
                             {product.category}
                         </Badge>
@@ -163,7 +165,7 @@ const Order = () =>
                         <p className="text-muted-foreground text-sm md:text-lg leading-relaxed max-w-md">
                             {product.desc}
                         </p>
-                    </div>
+                    </AgentInfo>
 
                     <div className="space-y-6">
                         {/* 数量输入卡片 - 玻璃拟态 */}
@@ -212,7 +214,11 @@ const Order = () =>
 
                                 <Separator className="bg-border/50" />
 
-                                <div className="flex justify-between items-end">
+                                <AgentInfo
+                                    label="Order total"
+                                    value={isInvalid ? "Below the minimum order" : `RM ${totalPrice} for ${quantity} ${unitFor(quantity)} (${totalItems} pieces)`}
+                                    className="flex justify-between items-end"
+                                >
                                     <div className="space-y-1">
                                         <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Total Price</p>
                                         <div className="flex items-baseline gap-2">
@@ -235,7 +241,7 @@ const Order = () =>
                                             Est. Lead Time: {product.specs.leadTime}
                                         </span>
                                     </div>
-                                </div>
+                                </AgentInfo>
                             </CardContent>
                         </Card>
 
