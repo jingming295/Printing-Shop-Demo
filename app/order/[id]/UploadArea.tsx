@@ -13,6 +13,8 @@ import
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { FileInput, FileInputDropzone, FileInputTrigger } from "@ui-sdk/react/file-input";
+import { toast } from "sonner";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -30,9 +32,9 @@ export const UploadArea = ({ file, setFile, productSize, onOpenEditor }: UploadA
     const [mode, setMode] = useState<'upload' | 'design'>('upload');
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) =>
+    const handleFileChange = (files: File[]) =>
     {
-        const selectedFile = e.target.files?.[0] || null;
+        const selectedFile = files[0] || null;
         if (previewUrl) URL.revokeObjectURL(previewUrl);
         setFile(selectedFile);
 
@@ -92,20 +94,35 @@ export const UploadArea = ({ file, setFile, productSize, onOpenEditor }: UploadA
                 {mode === 'upload' ? (
                     <div className="h-full w-full animate-in fade-in zoom-in-95 duration-300">
                         {!file ? (
-                            <label className="block h-full w-full cursor-pointer">
-                                <Card className="h-full border-2 border-dashed border-primary/20 bg-card/30 hover:border-primary/50 hover:bg-primary/5 transition-all duration-500 rounded-[2.5rem] overflow-hidden group">
-                                    <CardContent className="flex flex-col items-center justify-center h-full p-10 text-center">
-                                        <div className="p-6 bg-background rounded-[2rem] mb-6 group-hover:scale-110 group-hover:-translate-y-2 transition-all duration-500 border border-border shadow-xl shadow-primary/5">
-                                            <Upload className="size-10 text-primary" />
-                                        </div>
-                                        <h3 className="font-black text-2xl tracking-tighter uppercase italic">Drop Artwork</h3>
-                                        <p className="text-[10px] text-muted-foreground mt-2 font-bold uppercase tracking-[0.2em]">
-                                            PDF, AI, PSD or High-Res JPG
-                                        </p>
-                                        <input type="file" className="hidden" accept=".pdf,.ai,.psd,.jpg,.jpeg,.png" onChange={handleFileChange} />
-                                    </CardContent>
-                                </Card>
-                            </label>
+                            <FileInput
+                                aria-label="Artwork file"
+                                accept=".pdf,.ai,.psd,.jpg,.jpeg,.png"
+                                value={[]}
+                                onValueChange={(files, details) =>
+                                {
+                                    // 稿件只能由真人选择，AI 传来的不是真正的文件
+                                    if (details.source === "agent") details.cancel();
+                                    else handleFileChange(files);
+                                }}
+                                onReject={() => toast.error("Unsupported file", { description: "Please use PDF, AI, PSD, JPG or PNG." })}
+                                className="h-full w-full"
+                            >
+                                <FileInputDropzone className="h-full w-full">
+                                    <FileInputTrigger className="block h-full w-full cursor-pointer rounded-[2.5rem]">
+                                        <Card className="h-full border-2 border-dashed border-primary/20 bg-card/30 hover:border-primary/50 hover:bg-primary/5 transition-all duration-500 rounded-[2.5rem] overflow-hidden group">
+                                            <CardContent className="flex flex-col items-center justify-center h-full p-10 text-center">
+                                                <div className="p-6 bg-background rounded-[2rem] mb-6 group-hover:scale-110 group-hover:-translate-y-2 transition-all duration-500 border border-border shadow-xl shadow-primary/5">
+                                                    <Upload className="size-10 text-primary" />
+                                                </div>
+                                                <h3 className="font-black text-2xl tracking-tighter uppercase italic">Drop Artwork</h3>
+                                                <p className="text-[10px] text-muted-foreground mt-2 font-bold uppercase tracking-[0.2em]">
+                                                    PDF, AI, PSD or High-Res JPG
+                                                </p>
+                                            </CardContent>
+                                        </Card>
+                                    </FileInputTrigger>
+                                </FileInputDropzone>
+                            </FileInput>
                         ) : (
                             /* 文件已上传状态 */
                             <Card className="h-full border-none bg-card/40 rounded-[2.5rem] overflow-hidden animate-in zoom-in-95 shadow-2xl flex flex-col ring-1 ring-primary/20">
@@ -122,6 +139,7 @@ export const UploadArea = ({ file, setFile, productSize, onOpenEditor }: UploadA
                                         <Button
                                             variant="destructive"
                                             size="icon"
+                                            aria-label="Remove artwork"
                                             className="absolute top-6 right-6 rounded-full h-10 w-10 shadow-2xl hover:scale-110 transition-transform z-10"
                                             onClick={clearFile}
                                         >

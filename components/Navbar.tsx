@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Button as ButtonPrimitive } from "@ui-sdk/react/button";
 import { Button } from "@/components/ui/button";
 import { Printer, Menu, MessageCircle } from "lucide-react";
 import
@@ -48,9 +49,10 @@ export function Navbar()
                         {
                             const isActive = pathname === link.href;
                             return (
-                                <Link
+                                // 渲染成 UI SDK 按钮，AI 才能看到并点击这个链接
+                                <ButtonPrimitive
                                     key={link.href}
-                                    href={link.href}
+                                    render={<Link href={link.href} />}
                                     className={cn(
                                         "text-sm font-medium transition-colors relative py-1 px-1",
                                         isActive
@@ -62,7 +64,7 @@ export function Navbar()
                                     {isActive && (
                                         <span className="absolute bottom-[-4px] left-0 w-full h-0.5 bg-primary rounded-full animate-in fade-in zoom-in-50 duration-300" />
                                     )}
-                                </Link>
+                                </ButtonPrimitive>
                             );
                         })}
                     </div>
@@ -95,6 +97,7 @@ export function Navbar()
                     <Button
                         variant="ghost"
                         size="icon"
+                        aria-label="Open menu"
                         className="rounded-lg hover:bg-transparent"
                         onClick={() => setIsOpen(true)}
                     >
@@ -114,9 +117,9 @@ export function Navbar()
 
                         <div className="flex flex-col gap-1 p-4 flex-1">
                             {navLinks.map((link) => (
-                                <Link
+                                <ButtonPrimitive
                                     key={link.href}
-                                    href={link.href}
+                                    render={<Link href={link.href} />}
                                     onClick={() => setIsOpen(false)}
                                     className={cn(
                                         "flex items-center justify-between px-4 py-4 rounded-xl text-sm font-semibold transition-all",
@@ -127,7 +130,7 @@ export function Navbar()
                                 >
                                     {link.label}
                                     {pathname === link.href && <div className="w-1.5 h-1.5 bg-primary rounded-full shadow-[0_0_8px_rgba(var(--primary),0.5)]" />}
-                                </Link>
+                                </ButtonPrimitive>
                             ))}
                         </div>
 

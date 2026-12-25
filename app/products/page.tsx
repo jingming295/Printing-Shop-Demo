@@ -67,6 +67,7 @@ export default function Products()
                         {/* 按钮 - 替换为局部 Client 组件 NavButton */}
                         <NavButton
                             href={`/order/${p.id}`}
+                            aria-label={`Order Now: ${p.name}`}
                             className="w-full rounded-full h-9 md:h-12 font-black italic text-[10px] md:text-xs gap-1 transition-all hover:gap-2 active:scale-95 uppercase shadow-lg shadow-primary/10"
                         >
                             <ShoppingCart className="size-3 md:size-4" />

@@ -116,6 +116,7 @@ export default function Page()
                   <div className="pt-4 border-t border-border">
                     <NavButton
                       href={`/order/${p.id}`}
+                      aria-label={`Order Now: ${p.name}`}
                       className="w-full sm:w-auto rounded-full font-bold uppercase tracking-tighter text-xs h-10 transition-colors"
                     >
                       Order Now <ArrowRight className="ml-2 size-4" />

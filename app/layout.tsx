@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils"
 import { Navbar } from "@/components/Navbar"
 import { Toaster } from "sonner"
 import { Footer } from "@/components/Footer"
+import { AgentBridge } from "@/components/AgentBridge"
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" })
 const fontMono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" })
@@ -116,6 +117,7 @@ export default function RootLayout({
               <Footer />
             </div>
             <Toaster position="top-center" richColors />
+            <AgentBridge />
           </ThemeProvider>
         </div>
       </body>

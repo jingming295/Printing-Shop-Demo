@@ -13,7 +13,7 @@ import
     ShieldCheck
 } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { Button, type ButtonProps } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -62,13 +62,15 @@ const Order = () =>
         }
     };
 
-    const handleProcessOrder = async () =>
+    const handleProcessOrder: ButtonProps["onClick"] = async (_event, { source }) =>
     {
         if (!file)
         {
             toast.error("Missing Artwork", {
                 description: "Please upload a file or create a design before ordering.",
             });
+            // AI 看不到 toast，抛错才能让它知道原因
+            if (source === "agent") throw new Error("No artwork file yet. Ask the person to choose one, an agent can't.");
             return;
         }
 
@@ -108,7 +110,14 @@ const Order = () =>
         });
 
         // 成功时页面会跳走；失败时要恢复按钮，否则会一直转圈
-        payment.catch(() => setIsSubmitting(false));
+        try
+        {
+            await payment;
+        } catch (err)
+        {
+            setIsSubmitting(false);
+            if (source === "agent") throw err;
+        }
     };
 
     return (
@@ -176,6 +185,8 @@ const Order = () =>
                                         <div className="relative flex-1">
                                             <Input
                                                 type="number"
+                                                min={product.specs.minOrder}
+                                                aria-label={`Quantity (${product.specs.unit}), minimum ${product.specs.minOrder}`}
                                                 value={quantity === 0 ? "" : String(quantity)}
                                                 onChange={handleInputChange}
                                                 onBlur={handleBlur}
@@ -232,6 +243,7 @@ const Order = () =>
                             size="lg"
                             disabled={isInvalid || quantity === 0 || isSubmitting}
                             onClick={handleProcessOrder}
+                            data-agent-confirm={file ? `Go to payment: ${quantity} ${product.specs.unit} of ${product.name}, RM ${totalPrice} in total.` : undefined}
                             className={cn(
                                 "w-full h-20 md:h-28 text-2xl md:text-3xl font-black rounded-[2rem] shadow-2xl transition-all gap-4 overflow-hidden relative group",
                                 !isInvalid && !isSubmitting && "bg-primary hover:bg-primary/90 hover:scale-[1.02] shadow-primary/20"
