@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Local planning and design files, not in git:
+    "_bmad-output/**",
+    "taste/**",
   ]),
 ]);
 
