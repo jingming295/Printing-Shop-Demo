@@ -6,13 +6,14 @@ import { createAgent, registerTools } from "@ui-sdk/react/agent";
 import
 {
     AlertDialog,
-    AlertDialogCancel,
+    AlertDialogClose,
     AlertDialogContent,
     AlertDialogDescription,
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { useWords } from "@/components/WordsProvider";
 
 declare global
 {
@@ -24,13 +25,14 @@ declare global
 
 export function AgentBridge()
 {
+    const t = useWords("common");
     const [confirm] = useState(() => createConfirm<{ message: string }>());
 
     useEffect(() =>
     {
         // createAgent 没有销毁方法，整个页面只建一次
         window.agent ??= createAgent({
-            // 带 data-agent-confirm 标记的操作（付款）必须由真人点头
+            // 带 data-agent-confirm 标记的操作（下单、删除、还原）必须由真人点头
             allow: (step, { signal }) =>
                 step.confirm ? confirm({ message: step.confirm }, { signal }) : true,
         });
@@ -53,14 +55,14 @@ export function AgentBridge()
                 {(state) => (
                     <>
                         <AlertDialogHeader>
-                            <AlertDialogTitle>Allow the AI assistant to continue?</AlertDialogTitle>
+                            <AlertDialogTitle>{t.askAgent}</AlertDialogTitle>
                             <AlertDialogDescription>
                                 {(state.payload as { message: string } | undefined)?.message}
                             </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogCancel variant="default" value="confirm">Allow</AlertDialogCancel>
+                            <AlertDialogClose>{t.refuse}</AlertDialogClose>
+                            <AlertDialogClose variant="default" value="confirm">{t.allow}</AlertDialogClose>
                         </AlertDialogFooter>
                     </>
                 )}

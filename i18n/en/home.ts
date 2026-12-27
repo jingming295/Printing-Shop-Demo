@@ -1,0 +1,33 @@
+export const home = {
+    title: "Print your own shop name on seven products | ByteSphere demo print shop",
+    description: "An online print shop demo for all of Malaysia. Put your shop's name on stickers, business cards, red packets, Raya packets, flyers, posters and standees, design them in the browser and keep the PDF. Free, no sign-up.",
+    before: "Put",
+    after: "on stickers, cards and posters.",
+    lead: "Type your own name over the red one. Then finish the design in the editor and keep the PDF. It's free and there is no sign-up.",
+    open: "Open the editor",
+    editor: "Design it right here.",
+    editorLead: "You see where the paper gets cut, and small photos get a warning. Your work saves itself.",
+    editorPicture: "The editor with a kite poster open, stickers on the left and layers on the right",
+    openPicture: "Open the editor with this poster",
+    goats: "Pick a goat",
+    goatsLead: "Goat year starts on 6 February 2027. Six red packets, each with your name on it.",
+    goatsGo: "Design a red packet",
+    how: "How it works",
+    steps: [
+        { name: "Pick", text: "Seven products. Size, paper and price are on the page." },
+        { name: "Design", text: "Start from a template, or drop in your own file." },
+        { name: "Order", text: "It's only practice. No card, no charge." },
+        { name: "Keep", text: "Download the bill and the PDF. Any print shop can use the PDF." },
+        { name: "Switch sides", text: "Be the seller. Add products, change prices, swap pictures." },
+    ],
+    anywhere: "Anywhere in Malaysia",
+    anywhereLead: "Pick your state to see how long the post takes.",
+    state: "Your state",
+    postage: "Postage",
+    postTo: "Post to #",
+    sample: "Sample figures. This is a demo, so nothing is really sent.",
+    west: "Peninsular Malaysia",
+    east: "Sabah, Sarawak and Labuan",
+};
+
+export type Home = typeof home;

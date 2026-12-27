@@ -1,0 +1,40 @@
+"use client";
+
+import { PageLink } from "@/components/PageLink";
+import { ProductPicture } from "@/components/product/ProductPicture";
+import { useLang } from "@/components/WordsProvider";
+import type { Product } from "@/constants/products";
+import { priceLine } from "@/lib/measure";
+import { blockStyle, isTall, productPath, sizeText, TONE_CLASS } from "@/lib/product";
+import { cn } from "@/lib/utils";
+
+interface ProductBlockProps
+{
+    product: Product;
+    sizes: string;
+    withSize?: boolean;
+    eager?: boolean;
+    style?: React.CSSProperties;
+}
+
+// 一个产品，一块墨色。整块都是链接
+export function ProductBlock({ product, sizes, withSize, eager, style }: ProductBlockProps)
+{
+    const lang = useLang();
+    return (
+        <PageLink
+            href={productPath(product)}
+            className={cn("block-link ink", TONE_CLASS[product.tone], isTall(product.picture) && "block-tall")}
+            style={{ ...blockStyle(product.picture), ...style }}
+        >
+            <span className="block-picture">
+                <ProductPicture picture={product.picture} sizes={sizes} eager={eager} />
+            </span>
+            <span className="block-label figures">
+                <b>{product.name[lang]}</b>
+                {priceLine(lang, product, product.least)}
+                {withSize && <span className="block-fact">{sizeText(lang, product)}</span>}
+            </span>
+        </PageLink>
+    );
+}

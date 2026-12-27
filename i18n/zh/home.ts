@@ -1,0 +1,33 @@
+import type { Home } from "../en/home";
+
+export const home: Home = {
+    title: "把你的店名印在七种产品上 | ByteSphere 示范印刷网店",
+    description: "给全马来西亚看的示范印刷网店。把店名放到贴纸、名片、红包封、青包、传单、海报和易拉架上，在浏览器里设计，留下 PDF。免费，不用注册。",
+    before: "把",
+    after: "放到贴纸、名片和海报上。",
+    lead: "点红字，换成你的店名。\n在编辑器里做完设计，留下 PDF。\n免费，不用注册。",
+    open: "打开编辑器",
+    editor: "就在这里设计",
+    editorLead: "看得到纸会裁到哪里，照片太小会提醒你。做到哪，存到哪。",
+    editorPicture: "编辑器里打开了一张风筝海报，左边是贴纸，右边是图层",
+    openPicture: "用这张海报打开编辑器",
+    goats: "挑一只羊",
+    goatsLead: "2027 年 2 月 6 日是羊年初一。六款红包封，都写着你的店名。",
+    goatsGo: "设计红包封",
+    how: "怎么用",
+    steps: [
+        { name: "选", text: "七种产品。尺寸、纸张、价钱都写在页面上。" },
+        { name: "做", text: "用模板，或者放自己的文件。" },
+        { name: "下单", text: "只是练习，不会收钱。" },
+        { name: "留着", text: "下载账单和 PDF。\nPDF 哪家印刷店都能用。" },
+        { name: "换你当老板", text: "加产品，改价钱，换图片。" },
+    ],
+    anywhere: "送到全马各州",
+    anywhereLead: "选你的州，看看要送几天。",
+    state: "你在哪一州",
+    postage: "邮费",
+    postTo: "寄到#",
+    sample: "数字只是示例。这是示范网店，不会真的寄出。",
+    west: "西马",
+    east: "东马",
+};

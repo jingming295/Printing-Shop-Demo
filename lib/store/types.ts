@@ -1,0 +1,67 @@
+import type { Words } from "@/lib/lang";
+import type { Sold } from "@/lib/measure";
+import type { State } from "@/constants/states";
+import type { Doc } from "@/lib/design/types";
+
+// 五个步骤：已收到、检查文件、印刷中、寄出了、送到了
+export const STATUSES = ["received", "checked", "printing", "posted", "delivered"] as const;
+export type Status = (typeof STATUSES)[number];
+
+export interface Design
+{
+    id: string;
+    product: string;
+    title: string;
+    doc: Doc;
+    preview?: string; // 正面的小图（data URL）
+    made: number;
+    changed: number;
+}
+
+export interface StoredFile
+{
+    id: string;
+    name: string;
+    type: string;
+    data: Blob;
+    width?: number;
+    height?: number;
+    made: number;
+}
+
+export interface BasketLine
+{
+    id: string;
+    product: string;
+    design?: string;
+    packs: number;
+    made: number;
+}
+
+// 订单是下单那一刻的快照，之后改价钱、改产品都不影响它
+export interface OrderLine extends Sold
+{
+    id: string;
+    product: string;
+    name: Words;
+    title: string; // 设计的名字，没有设计时是空的
+    picture: string;
+    packs: number;
+    amount: number;
+    doc?: Doc;
+    preview?: string;
+}
+
+export interface Order
+{
+    no: string;
+    date: string; // ISO
+    person: string;
+    state: State;
+    postage: number;
+    lines: OrderLine[];
+    goods: number;
+    total: number;
+    status: Status;
+    sample?: boolean;
+}

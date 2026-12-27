@@ -1,34 +1,41 @@
-# ByteSphere Printing Shop Demo 🚀
+# ByteSphere print shop demo
 
-A premium, high-fidelity **Conceptual Prototype** designed for the modern printing industry. Built with **Next.js 15+** and **Shadcn UI**, this platform showcases a seamless end-to-end digital-to-print workflow and state-of-the-art UI/UX standards.
+An online print shop you can play with. Type your shop's name and every product shows it, design a sticker or a poster in the browser, place a practice order and get a bill, then switch sides and run the shop as the seller.
 
----
+It is a demo: nothing is printed, posted or charged. There is no account and no server database. Everything a visitor does stays in their own browser (IndexedDB), and everyone starts from the same preset shop.
 
-## 🚀 Getting Started
+English, Malay and Chinese, each at its own address: `/`, `/ms`, `/zh`.
 
-### 1. Installation
+Built with Next.js, TypeScript, Tailwind CSS and [UI SDK](https://ui-sdk.dev), so AI agents can use the shop as well as people.
+
+## Getting started
+
 ```bash
 yarn install
-```
-
-### 2. Environment variables
-Create `.env.local` in the project root (it is git-ignored):
-
-| Variable | Needed for | Default |
-| --- | --- | --- |
-| `STRIPE_SECRET_KEY` | Checkout and payment verification (use a `sk_test_...` key for demos) | none, checkout shows an error |
-| `CLIENT_URL` | Where Stripe redirects back to | the site that started the checkout |
-| `NEXT_PUBLIC_WHATSAPP_URL` | "Contact Us" / quote buttons | `https://wa.me/default` (placeholder) |
-| `NEXT_PUBLIC_SITE_NAME` | Site name in `config/site.ts` | `ByteSphere Demo` |
-
-### 3. Run
-```bash
 yarn dev                  # development server on http://localhost:3004
 yarn build && yarn start  # production server on the same port
 ```
 
-### 4. Checks
+## Checks
+
 ```bash
-yarn typecheck
 yarn lint
+yarn typecheck
+yarn build
+uv run scripts/fonts.py --check   # every Chinese character in the site's texts has a font
 ```
+
+After changing Chinese texts run `uv run scripts/fonts.py --ui`. It needs [uv](https://docs.astral.sh/uv/).
+
+## Environment variables
+
+None are needed for the shop itself. The Stripe Checkout routes are kept for later and only work with a key in `.env.local`:
+
+| Variable | Needed for | Default |
+| --- | --- | --- |
+| `STRIPE_SECRET_KEY` | `/api/create-checkout-session` and `/api/check-session` (use a `sk_test_...` key) | none, the routes answer with an error |
+| `CLIENT_URL` | Where Stripe redirects back to | the site that started the checkout |
+
+## Credits
+
+All pictures, goats, kites and stickers were made for this demo. Fonts are open fonts, their licence is in `public/fonts/OFL.txt`. The map shapes come from [Natural Earth](https://www.naturalearthdata.com/).

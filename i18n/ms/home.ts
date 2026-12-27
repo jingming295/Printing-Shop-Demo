@@ -1,0 +1,33 @@
+import type { Home } from "../en/home";
+
+export const home: Home = {
+    title: "Cetak nama kedai anda pada tujuh produk | Kedai cetak demo ByteSphere",
+    description: "Demo kedai cetak online untuk seluruh Malaysia. Letak nama kedai anda pada sticker, kad nama, sampul angpau, sampul raya, risalah, poster dan bunting, reka dalam pelayar dan simpan PDF. Percuma, tak perlu daftar.",
+    before: "Letak",
+    after: "pada sticker, kad dan poster.",
+    lead: "Taip nama anda di atas nama merah. Kemudian siapkan reka bentuk dalam editor dan simpan PDF. Percuma, tak perlu daftar.",
+    open: "Buka editor",
+    editor: "Reka terus di sini.",
+    editorLead: "Anda nampak garis potong, dan ada amaran kalau foto terlalu kecil. Kerja anda disimpan secara automatik.",
+    editorPicture: "Editor dengan poster wau, sticker di kiri dan lapisan di kanan",
+    openPicture: "Buka editor dengan poster ini",
+    goats: "Pilih kambing anda",
+    goatsLead: "Tahun Kambing bermula pada 6 Februari 2027. Enam sampul angpau, semuanya dengan nama anda.",
+    goatsGo: "Reka sampul angpau",
+    how: "Cara guna",
+    steps: [
+        { name: "Pilih", text: "Tujuh produk. Saiz, kertas dan harga ada di halaman." },
+        { name: "Reka", text: "Mula dengan templat, atau guna fail anda sendiri." },
+        { name: "Pesan", text: "Ini latihan sahaja. Tak perlu kad, tiada bayaran." },
+        { name: "Simpan", text: "Muat turun bil dan PDF. PDF boleh dibawa ke mana-mana kedai cetak." },
+        { name: "Tukar peranan", text: "Jadi penjual. Tambah produk, ubah harga, tukar gambar." },
+    ],
+    anywhere: "Ke seluruh Malaysia",
+    anywhereLead: "Pilih negeri anda untuk lihat tempoh penghantaran.",
+    state: "Negeri anda",
+    postage: "Kos pos",
+    postTo: "Pos ke #",
+    sample: "Angka contoh. Ini kedai demo, jadi tiada apa-apa yang benar-benar dihantar.",
+    west: "Semenanjung Malaysia",
+    east: "Sabah, Sarawak dan Labuan",
+};

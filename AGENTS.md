@@ -1,21 +1,24 @@
-<!-- bmad:context -->
-<!-- Verified 2026-12-25 against 68cd45f. Managed by bmad-project-context; edits inside this block are replaced on refresh. Keep anything you want preserved outside the markers. -->
-
 ## Printing-Shop-Demo
 
-Demo storefront for a printing shop in Johor Bahru, with Stripe Checkout. Next.js App Router, TypeScript, Tailwind, shadcn components on UI SDK. People and AI agents both operate the site. Setup and environment variables are in `README.md`; planning documents go in `_bmad-output/`.
+Interactive demo of an online print shop for all of Malaysia, in English, Malay and Chinese. Next.js App Router, TypeScript, Tailwind, shadcn components on UI SDK. People and AI agents both operate the site. Nothing is printed, posted or charged; everything a visitor does stays in their browser (IndexedDB). Setup is in `README.md`; planning and design documents go in `_bmad-output/` (local only, not in git): `design/DESIGN.md` and `design/EXPERIENCE.md` decide how pages look and behave.
 
 ## Where things are
 
-- Products, prices, minimum orders: `constants/products.tsx`
-- Payment: `app/api/create-checkout-session/route.ts`, `app/api/check-session/route.ts`, `lib/stripe.ts`
+- Pages: `app/[lang]/`. English has no prefix, `next.config.mjs` rewrites `/products` to `/en/products`
+- Texts: `i18n/{en,ms,zh}/`, one file per page. Short words that belong to data (names, papers) sit in `constants/`
+- Products, prices, minimum orders: `constants/products.ts`. Where the shop name goes on each picture: `constants/pictures.ts`
+- Browser data (name, products, designs, basket, orders): `lib/store/shop.ts`, read with `useShop`
+- Money, amounts, sizes and days in three languages: `lib/measure.ts`. Print sizes and margins: `lib/print.ts`
+- Payment with Stripe, not used by the shop's own order: `app/api/create-checkout-session/route.ts`, `app/api/check-session/route.ts`, `lib/stripe.ts`
 - AI agent access and approval dialog: `components/AgentBridge.tsx`
-- Theme colors, radii, fonts: `app/globals.css`
+- Colors, radii, fonts, breakpoints: `app/globals.css`. Paper, ink blocks and their layout: `app/shop.css`
 
 ## Running and verifying
 
 - Use Yarn 1 only, never `npm install`; `yarn.lock` is the only lockfile. If `yarn` is missing, use `npx yarn@1.22.22`.
 - There is no test suite or CI. Before finishing, run `yarn lint`, `yarn typecheck` and `yarn build`; none of them needs a Stripe key.
+- After changing any Chinese text run `uv run scripts/fonts.py --ui`, otherwise new characters show in another font. `--check` tells you if some are missing.
+- Test languages, 404 pages and links on a build (`yarn build && yarn start`), not only with `yarn dev`.
 
 ## Updating dependencies
 
@@ -27,16 +30,19 @@ Demo storefront for a printing shop in Johor Bahru, with Stripe Checkout. Next.j
 
 ## Conventions that differ from defaults
 
+- Comments in our own code are in Chinese. Match the brace and indent style of the file you are editing. Never run `yarn format` or Prettier across the repo, it rewrites most source files.
+- Every text exists in three languages; TypeScript fails when one is missing. `i18n` is imported on the server only: pages pass the groups they need to `WordsProvider`, client components read them with `useWords`.
+- Link inside the site with `PageLink` and a path without language (`/products`). It adds the language and lets agents follow it.
 - Components in `components/ui/` wrap UI SDK (`@ui-sdk/react`), not Radix or Base UI. Use `render`, never `asChild`. Read `node_modules/@ui-sdk/react/docs/llms.txt` before using a new component.
-- `shadcn add` installs a `cn` package and imports from it. Change the import to `@/lib/utils` and remove the package.
+- `shadcn add` installs a `cn` package and imports from it. Change the import to `@/lib/utils` and remove the package. Icons are our own (`components/Icon.tsx`), not lucide.
 - Build every control from UI SDK parts with a unique accessible name; agents cannot see plain `<button>`, `<input>` or `<Link>`.
 - Agents cannot read plain text. Wrap prices, totals and statuses in `AgentInfo` (`components/AgentInfo.tsx`).
-- Put `data-agent-confirm` on anything that pays, sends or deletes. Keep `data-agent-hidden` on the approval dialog, or an agent can approve itself.
-- Never run `yarn format` or Prettier across the repo, it rewrites most source files. Match the brace and indent style of the file you are editing.
-- Take product name, price and minimum order from `PRODUCTS` on the server; never trust values sent by the browser.
+- Put `data-agent-confirm` on anything that pays, orders, sends or deletes. Keep `data-agent-hidden` on the approval dialog, or an agent can approve itself.
+- Pages are static. Read values after `?` in the browser with `useQuery`, never with `searchParams` or `useSearchParams`.
+- Show the preset first: `useShop` gives the server and the first render the same data, the visitor's own changes follow once `ready` is true.
+- Images break out of their ink blocks by design. Their air and widths are data in `constants/pictures.ts`; a block must never show empty ink around its picture.
+- In the Stripe route take product name, price and minimum order from `PRODUCTS` on the server; never trust values sent by the browser.
 - Get Stripe through `getStripe()` inside a request handler; never create a client at module level, the build must work without a key.
-- When prices change, also update the hardcoded price ranges in `app/layout.tsx`, `app/products/page.tsx` and `components/Footer.tsx`.
-- When the site domain changes, update `app/layout.tsx`, `app/sitemap.ts` and `app/robots.ts` together.
-- Uploaded artwork stays in the browser and is not sent at checkout. This is intentional for the demo; do not add upload storage unless asked.
-
-<!-- /bmad:context -->
+- The site's domain is only in `config/site.ts`. Product slugs are public addresses, don't change them.
+- When a product's look, price or name changes, its share picture in `public/share/` may need a new one (1200 × 630, no text).
+- Uploaded artwork stays in the browser. Do not add upload storage or any other server storage unless asked.

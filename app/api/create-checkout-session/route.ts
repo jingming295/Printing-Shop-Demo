@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { PRODUCTS } from "@/constants/products";
+import { productPath } from "@/lib/product";
 import { getStripe } from "@/lib/stripe";
 
 export async function POST(req: Request)
@@ -16,10 +17,10 @@ export async function POST(req: Request)
             return NextResponse.json({ error: "Unknown product" }, { status: 400 });
         }
 
-        if (!Number.isInteger(quantity) || quantity < product.specs.minOrder)
+        if (!Number.isInteger(quantity) || quantity < product.least)
         {
             return NextResponse.json(
-                { error: `Quantity must be a whole number of at least ${product.specs.minOrder}` },
+                { error: `Quantity must be a whole number of at least ${product.least}` },
                 { status: 400 }
             );
         }
@@ -35,9 +36,9 @@ export async function POST(req: Request)
                     price_data: {
                         currency: "myr",
                         product_data: {
-                            name: product.name,
+                            name: product.name.en,
                         },
-                        unit_amount: Math.round(product.pricing.unitPrice * 100),
+                        unit_amount: Math.round(product.price * 100),
                     },
                     quantity,
                 },
@@ -45,7 +46,7 @@ export async function POST(req: Request)
             mode: "payment",
             // 确保这里的 URL 拼接出来是绝对路径
             success_url: `${YOUR_DOMAIN}/success?session_id={CHECKOUT_SESSION_ID}`,
-            cancel_url: `${YOUR_DOMAIN}/order/${product.id}`,
+            cancel_url: YOUR_DOMAIN + productPath(product),
         });
 
         return NextResponse.json({ url: session.url });

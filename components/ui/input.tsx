@@ -1,19 +1,29 @@
 import * as React from "react"
 import { Input as InputPrimitive } from "@ui-sdk/react/input"
+import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
+
+const inputVariants = cva("w-full min-w-0 disabled:opacity-50", {
+  variants: {
+    variant: {
+      default:
+        "h-14 rounded-paper border-2 border-ink bg-field px-3.5 text-[18px] leading-[26px] font-bold text-ink placeholder:font-medium placeholder:text-ink/60 aria-invalid:border-red",
+      work: "h-11 rounded-work border-0 bg-work-tile px-3 text-[15px] leading-5 font-semibold text-work-ink outline-none placeholder:font-normal placeholder:text-work-soft focus-visible:shadow-[inset_0_0_0_2px_var(--color-work-blue)] aria-invalid:shadow-[inset_0_0_0_2px_var(--color-red)]",
+      bare: "",
+    },
+  },
+  defaultVariants: { variant: "default" },
+})
 
 function Input({
   className,
-  type,
+  variant,
   ...props
-}: React.ComponentProps<typeof InputPrimitive>) {
+}: React.ComponentProps<typeof InputPrimitive> &
+  VariantProps<typeof inputVariants>) {
   return (
     <InputPrimitive
-      type={type}
-      className={cn(
-        "h-9 w-full min-w-0 rounded-3xl border border-transparent bg-input/50 px-3 py-1 text-base transition-[color,box-shadow,background-color] outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
-        className
-      )}
+      className={cn(inputVariants({ variant, className }))}
       {...props}
     />
   )

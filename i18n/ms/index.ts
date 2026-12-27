@@ -1,0 +1,8 @@
+import { about } from "./about";
+import { common } from "./common";
+import { home } from "./home";
+import { payment } from "./payment";
+import { items, product } from "./product";
+import { products } from "./products";
+
+export const ms = { common, home, products, product, items, about, payment };

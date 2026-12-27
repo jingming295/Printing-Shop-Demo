@@ -1,27 +1,11 @@
-import { MetadataRoute } from 'next'
+import type { MetadataRoute } from "next";
+import { PRODUCTS } from "@/constants/products";
+import { LANGS } from "@/lib/lang";
+import { fullUrl, languageUrls } from "@/lib/metadata";
+import { productPath } from "@/lib/product";
 
 export default function sitemap(): MetadataRoute.Sitemap
 {
-    const baseUrl = 'https://printingdemo.bytespheres.com'
-
-    return [
-        {
-            url: baseUrl,
-            lastModified: new Date(),
-            changeFrequency: 'weekly', // 首页更新频繁一点，建议改成 weekly
-            priority: 1,
-        },
-        {
-            url: `${baseUrl}/about`,
-            lastModified: new Date(),
-            changeFrequency: 'monthly',
-            priority: 0.7,
-        },
-        {
-            url: `${baseUrl}/products`,
-            lastModified: new Date(),
-            changeFrequency: 'monthly',
-            priority: 0.8,
-        },
-    ]
+    const paths = ["/", "/products", ...PRODUCTS.map(productPath), "/about"];
+    return paths.flatMap((path) => LANGS.map((lang) => ({ url: fullUrl(lang, path), alternates: { languages: languageUrls(path) } })));
 }
