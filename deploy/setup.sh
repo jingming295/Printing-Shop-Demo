@@ -35,12 +35,30 @@ APT::Periodic::Unattended-Upgrade "1";
 Unattended-Upgrade::Origins-Pattern { "site=deb.nodesource.com"; "site=pkg.cloudflare.com"; };
 CONF
 
-# 对外只留 SSH：有些系统会开着局域网找名字的端口，这里用不到
+# 对外只留 SSH：有些系统会开着局域网找名字的端口，这里用不到。
+# 查域名一开始就走加密的 TCP：有些商家的防火墙挡住 UDP 的回复，普通查询要先白等十秒
 if systemctl -q is-active systemd-resolved
 then
     mkdir -p /etc/systemd/resolved.conf.d
-    printf '[Resolve]\nLLMNR=no\nMulticastDNS=no\n' > /etc/systemd/resolved.conf.d/printingdemo.conf
+    cat > /etc/systemd/resolved.conf.d/printingdemo.conf <<'CONF'
+[Resolve]
+LLMNR=no
+MulticastDNS=no
+DNS=1.1.1.1#cloudflare-dns.com 9.9.9.9#dns.quad9.net
+Domains=~.
+DNSOverTLS=yes
+CONF
     systemctl restart systemd-resolved
+fi
+
+# 时钟跟着宿主机走。有些商家的防火墙会挡住网上对时的回复，时间会慢慢走偏
+if [ -e /etc/chrony/chrony.conf ] && modprobe ptp_kvm 2> /dev/null && [ -e /dev/ptp0 ]
+then
+    echo ptp_kvm > /etc/modules-load.d/ptp_kvm.conf
+    mkdir -p /etc/chrony/conf.d
+    echo "refclock PHC /dev/ptp0 poll 3" > /etc/chrony/conf.d/ptp_kvm.conf
+    grep -q "^confdir /etc/chrony/conf.d" /etc/chrony/chrony.conf || echo "confdir /etc/chrony/conf.d" >> /etc/chrony/chrony.conf
+    systemctl restart chrony
 fi
 
 id printingdemo > /dev/null 2>&1 || useradd --system --create-home --home-dir /srv/printingdemo --shell /usr/sbin/nologin printingdemo

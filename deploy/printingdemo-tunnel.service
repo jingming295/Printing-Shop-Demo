@@ -6,10 +6,12 @@ ConditionPathExists=/etc/printingdemo/tunnel-token
 StartLimitIntervalSec=0
 
 # token 只有这个服务读得到，不写在命令里
+# 直接走 TCP：默认先试 UDP，有些商家的防火墙挡住 UDP 的回复，每次重启要等两分钟才改走 TCP
 [Service]
 Type=notify
 DynamicUser=true
 LoadCredential=token:/etc/printingdemo/tunnel-token
+Environment=TUNNEL_TRANSPORT_PROTOCOL=http2
 ExecStart=/usr/bin/cloudflared --no-autoupdate tunnel run --token-file %d/token
 TimeoutStartSec=infinity
 Restart=always

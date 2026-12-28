@@ -1,5 +1,7 @@
 # ByteSphere print shop demo
 
+Live at [printingdemo.bytespheres.com](https://printingdemo.bytespheres.com).
+
 An online print shop you can play with. Type your shop's name and every product shows it, design a sticker or a poster in the browser, place a practice order and get a bill, then switch sides and run the shop as the seller.
 
 It is a demo: nothing is printed, posted or charged. There is no account and no server database. Everything a visitor does stays in their own browser (IndexedDB), and everyone starts from the same preset shop.
