@@ -5,6 +5,7 @@ import { WordsProvider } from "@/components/WordsProvider";
 import { SITE_NAME } from "@/config/site";
 import { PRODUCTS } from "@/constants/products";
 import { getTexts } from "@/i18n";
+import { designsOf } from "@/lib/designs";
 import { fill } from "@/lib/fill";
 import type { Lang } from "@/lib/lang";
 import { priceLine } from "@/lib/measure";
@@ -43,7 +44,7 @@ export default async function ProductPage({ params }: Props)
     return (
         <WordsProvider words={{ product: texts.product }}>
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-            <ProductView id={product.id} about={item.about} ask={item.ask} answer={item.answer} />
+            <ProductView id={product.id} about={item.about} ask={item.ask} answer={item.answer} {...designsOf(product, lang, texts)} />
         </WordsProvider>
     );
 }

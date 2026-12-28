@@ -11,6 +11,7 @@ export const product: Product = {
     design: "Reka di sini",
     file: "Guna fail sendiri",
     demo: "Ini kedai demo, jadi tiada apa-apa dicetak dan tiada bayaran dikenakan.",
+    change: "Semua tulisan, warna dan gambar boleh diubah.",
     facts: "Butiran",
     inPacks: "#, sepek @ keping",
     inBoxes: "#, sekotak @ keping",

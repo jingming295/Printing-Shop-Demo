@@ -15,6 +15,7 @@ export const editor: Editor = {
     back: "Balik ke produk",
     name: "Nama reka bentuk ini",
     about: "Reka bentuk ini",
+    sizeLine: "#, @. ", // 哪种产品，多大
     blank: "Reka bentuk saya",
     saved: "Disimpan dalam pelayar ini",
     savedShort: "Sudah disimpan",

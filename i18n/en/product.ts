@@ -9,6 +9,7 @@ export const product = {
     design: "Design it here",
     file: "Use my own file",
     demo: "This is a demo, so nothing is printed and nobody is charged.",
+    change: "You can change every word, colour and picture.",
     facts: "Facts",
     inPacks: "#, in packs of @",
     inBoxes: "#, in boxes of @",

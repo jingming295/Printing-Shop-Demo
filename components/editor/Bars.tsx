@@ -66,13 +66,14 @@ export function TopBar({ packs }: { packs: number })
     // 价钱可能刚被卖家改过
     const now = useShop((shop) => shop.products.find(({ id }) => id === product.id)) ?? product;
     const total = rm(cents(now.price * packs), true), count = amount(lang, now, packs);
+    const line = fill(t.sizeLine, product.name[lang], millimetres(lang, width, height)) + saved;
     return (
         <header className="flex items-center gap-2.5 border-b border-work-line bg-white pr-4 pl-2.5">
             <PageLink href={productPath(product)} aria-label={t.back} className={buttonVariants({ variant: "work-ghost", size: "icon" })}><Icon name="back" weight={2} /></PageLink>
             <div className="min-w-0 flex-1">
                 <Name className="w-full max-w-90 text-[16px] leading-[22px]" />
-                <AgentInfo label={t.about} value={`${product.name[lang]}, ${millimetres(lang, width, height)}. ${saved}`}>
-                    <p role="status" className="truncate text-[13px] leading-[18px] text-work-soft">{product.name[lang]}, {millimetres(lang, width, height)}. {saved}</p>
+                <AgentInfo label={t.about} value={line}>
+                    <p role="status" className="truncate text-[13px] leading-[18px] text-work-soft">{line}</p>
                 </AgentInfo>
             </div>
             <Steps />
@@ -92,12 +93,13 @@ export function PhoneTop({ packs }: { packs: number })
     const store = useStore(), t = useWords("editor"), lang = useLang(), saved = useSaved(), add = useAdd(packs), { product } = store;
     const now = useShop((shop) => shop.products.find(({ id }) => id === product.id)) ?? product, total = rm(cents(now.price * packs)), count = amount(lang, now, packs);
     const { width, height } = useEditor((state) => state.doc);
+    const line = fill(t.sizeLine, product.name[lang], millimetres(lang, width, height)) + saved;
     return (
         <header className="flex h-15 flex-none items-center gap-0.5 border-b border-work-line bg-white pr-3 pl-1">
             <PageLink href={productPath(product)} aria-label={t.back} className={buttonVariants({ variant: "work-ghost", size: "icon" })}><Icon name="back" size={22} weight={2} /></PageLink>
             <div className="min-w-0 flex-1">
                 <Name className="w-full text-[16px] leading-5" />
-                <AgentInfo label={t.about} value={`${product.name[lang]}, ${millimetres(lang, width, height)}. ${saved}`}>
+                <AgentInfo label={t.about} value={line}>
                     <p role="status" className="truncate text-[13px] leading-[17px] text-work-soft">{saved === t.saved ? t.savedShort : saved}</p>
                 </AgentInfo>
             </div>

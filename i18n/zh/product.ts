@@ -11,6 +11,7 @@ export const product: Product = {
     design: "在这里设计",
     file: "用我的文件",
     demo: "这是示范网店，不会真的印，也不会收钱。",
+    change: "字、颜色和图都可以改。",
     facts: "基本资料",
     inPacks: "#，@ 个一包",
     inBoxes: "#，@ 张一盒",

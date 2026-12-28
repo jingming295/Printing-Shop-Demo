@@ -1,19 +1,28 @@
 import Image from "next/image";
-import phone from "@/assets/pictures/editor-phone.webp";
-import wide from "@/assets/pictures/editor-wide.webp";
+import phoneEn from "@/assets/pictures/editor-phone-en.webp";
+import phoneMs from "@/assets/pictures/editor-phone-ms.webp";
+import phoneZh from "@/assets/pictures/editor-phone-zh.webp";
+import wideEn from "@/assets/pictures/editor-wide-en.webp";
+import wideMs from "@/assets/pictures/editor-wide-ms.webp";
+import wideZh from "@/assets/pictures/editor-wide-zh.webp";
 import { PageLink } from "@/components/PageLink";
 import { LiveName } from "@/components/product/ShopPicture";
 import { buttonVariants } from "@/components/ui/button";
 import type { NameSpot } from "@/constants/pictures";
 import type { Texts } from "@/i18n";
+import type { Lang } from "@/lib/lang";
 import { cn } from "@/lib/utils";
 
-const POSTER = { width: 1880, height: 800, lines: 2, fill: "#1E1C1A" } as const;
-const WIDE: NameSpot[] = [{ ...POSTER, at: "translate(541.25 162.25) scale(0.2169) translate(1050 2440)" }];
-const PHONE: NameSpot[] = [{ ...POSTER, at: "translate(68.8 70.52) scale(0.12019) translate(1050 2440)" }];
+const WIDE = { en: wideEn, ms: wideMs, zh: wideZh };
+const PHONE = { en: phoneEn, ms: phoneMs, zh: phoneZh };
+
+// 店名在海报上的位置（毫米），前半段是海报在截图里的位置和大小。截图里的店名是藏起来的
+const POSTER = { width: 376, height: 160, lines: 2, fill: "#1E1C1A" } as const;
+const ON_WIDE: NameSpot[] = [{ ...POSTER, at: "translate(543.25 164.225) scale(1.075) translate(210 488)" }];
+const ON_PHONE: NameSpot[] = [{ ...POSTER, at: "translate(70.75 73.775) scale(0.59167) translate(210 488)" }];
 
 // 编辑器的真实画面，海报上的店名也跟着变
-export function EditorPreview({ t }: { t: Texts["home"] })
+export function EditorPreview({ t, lang }: { t: Texts["home"]; lang: Lang })
 {
     return (
         <section id="editor" className="on-black ink ink-black mx-8 overflow-hidden bg-ink px-8 pt-21 pb-18 text-paper max-md:mx-5 max-md:px-5 max-md:pt-15 max-md:pb-10 max-sm:mt-2 max-sm:pb-0">
@@ -30,12 +39,12 @@ export function EditorPreview({ t }: { t: Texts["home"] })
                 className="relative mx-auto block max-w-[1240px] overflow-hidden rounded-[5px] max-sm:rounded-b-none"
             >
                 <span className="relative block max-sm:hidden">
-                    <Image src={wide} alt={t.editorPicture} sizes="(max-width: 1300px) 92vw, 1240px" quality={85} className="block h-auto w-full" />
-                    <LiveName names={WIDE} width={1440} height={900} />
+                    <Image src={WIDE[lang]} alt={t.editorPicture} sizes="(max-width: 1300px) 92vw, 1240px" quality={85} className="block h-auto w-full" />
+                    <LiveName names={ON_WIDE} width={1440} height={900} />
                 </span>
                 <span className="relative block sm:hidden">
-                    <Image src={phone} alt={t.editorPicture} sizes="88vw" quality={85} className="block h-auto w-full" />
-                    <LiveName names={PHONE} width={390} height={684} />
+                    <Image src={PHONE[lang]} alt={t.editorPicture} sizes="88vw" quality={85} className="block h-auto w-full" />
+                    <LiveName names={ON_PHONE} width={390} height={684} />
                 </span>
             </PageLink>
         </section>

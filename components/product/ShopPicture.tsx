@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import { useMemo } from "react";
 import { PICTURES, type NameSpot } from "@/constants/pictures";
 import { useShopName } from "@/hooks/useShopName";
@@ -24,22 +24,28 @@ export function LiveName({ names, width, height }: { names: NameSpot[]; width: n
     );
 }
 
-interface ShopPictureProps
+interface PictureProps
 {
-    id: string; // constants/pictures.ts 里的名字
     sizes: string;
     alt?: string;
     eager?: boolean; // 第一屏的图
     className?: string;
+    style?: React.CSSProperties;
 }
 
-export function ShopPicture({ id, sizes, alt = "", eager, className }: ShopPictureProps)
+export function NamedPicture({ src, names, sizes, alt = "", eager, className, style }: PictureProps & { src: StaticImageData; names: NameSpot[] })
 {
-    const { src, names } = PICTURES[id];
     return (
-        <span className={cn("relative block w-full", className)} style={{ aspectRatio: `${src.width} / ${src.height}` }}>
+        <span className={cn("relative block w-full", className)} style={{ aspectRatio: `${src.width} / ${src.height}`, ...style }}>
             <Image src={src} alt={alt} sizes={sizes} quality={85} loading={eager ? "eager" : "lazy"} className="block size-full" />
             <LiveName names={names} width={src.width} height={src.height} />
         </span>
     );
+}
+
+// id 是 constants/pictures.ts 里的名字
+export function ShopPicture({ id, ...props }: PictureProps & { id: string })
+{
+    const { src, names } = PICTURES[id];
+    return <NamedPicture src={src} names={names} {...props} />;
 }

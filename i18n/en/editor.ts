@@ -13,6 +13,7 @@ export const editor = {
     back: "Back to the product",
     name: "Name of this design",
     about: "This design",
+    sizeLine: "#, @. ", // 哪种产品，多大
     blank: "My design",
     saved: "Saved in this browser",
     savedShort: "Saved here",

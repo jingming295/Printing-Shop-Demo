@@ -1,6 +1,7 @@
 import { LiveName } from "@/components/product/ShopPicture";
 import packet from "@/assets/pictures/packet-flat.webp";
 import type { Product } from "@/constants/products";
+import type { Flat } from "@/lib/designs";
 import { designSize, FOOT, printRules } from "@/lib/print";
 
 const INK = "#1E1C1A";
@@ -40,10 +41,24 @@ function PacketDrawing()
     );
 }
 
-// 一张画着四个记号的纸：裁切线、出血、安全线、照片。形状照产品的比例
-export function CutDrawing({ product }: { product: Product })
+// 没有现成的图（卖家自己加的、改过尺寸的产品）就画一只简单的风筝
+function PlainKite({ dark, red }: { dark: boolean; red: boolean })
 {
-    if (product.picture === "red-packets") return <PacketDrawing />;
+    return (
+        <>
+            <path d="M0 -600C80 -520 100 -430 70 -330H-70C-100 -430 -80 -520 0 -600Z" fill={dark ? "#F6F0E4" : "#1F4A3C"} />
+            <path d="M-900 -330C-640 -470 -260 -440 0 -350C260 -440 640 -470 900 -330C760 -60 380 60 0 60C-380 60 -760 -60 -900 -330Z" fill={red ? "#E0AE48" : "#CB3B27"} />
+            <path d="M0 40C74 160 74 300 0 420C-74 300 -74 160 0 40Z" fill={dark ? "#F6F0E4" : "#1F4A3C"} />
+            <path d="M-560 300C-520 640 -270 800 0 800C270 800 520 640 560 300C440 500 240 566 0 566C-240 566 -440 500 -560 300Z" fill={dark ? "#F1D3C6" : INK} />
+            <circle cy="-160" r="120" fill="#F1D3C6" />
+        </>
+    );
+}
+
+// 一张画着四个记号的纸：裁切线、出血、安全线、照片。形状照产品的比例，画的是第一个模板
+export function CutDrawing({ product, flat }: { product: Product; flat?: Flat })
+{
+    if (product.id === "angpao") return <PacketDrawing />;
 
     const { width, height } = designSize(product);
     const { bleed, safe } = printRules(width, height);
@@ -55,42 +70,45 @@ export function CutDrawing({ product }: { product: Product })
     const flap = product.piece === "packet" ? 46 : 0;
     const [W, H] = [w + over * 2 + 30, h + over * 2 + 30 + flap];
     const [x, y] = [(W - w) / 2, (H - h + flap) / 2];
-    const ground = GROUND[flap ? "pine" : product.tone];
-    const dark = flap > 0 || ["red", "pine", "ink"].includes(product.tone);
+    const ground = flap ? "pine" : product.tone, dark = flat ? !!flat.dark : ["red", "pine", "ink"].includes(ground);
     const line = dark ? "#F4F1EB" : INK;
     const foot = height > 1000 ? FOOT * scale : 0;
-    const kite = Math.min(w * 0.36, h * 0.3) / 900;
     const across = w > h * 1.3;
-    const middle = (h - foot) * (across ? 0.36 : 0.38);
+    const [artX, artY] = flat ? [x + w * flat.drawing[0], y + h * flat.drawing[1]] : [W / 2, y + (h - foot) * (across ? 0.36 : 0.38)];
+
+    // 圆的贴纸，线也是圆的
+    const corner = flat?.cut === "round" ? Math.min(w, h) / 2 : flat?.cut ? Math.min(w, h) * 0.16 : 0;
+    const box = (grow: number, down = 0) => ({ x: x - grow, y: y - grow, width: w + grow * 2, height: h + grow * 2 - down, rx: corner && Math.max(0, corner + grow) });
+    const high = 0.3, side = flat?.cut === "round" ? w * (0.5 - Math.sqrt(0.25 - (0.5 - high) ** 2)) : 0;
+    // 记号 2 画在颜色多出来的那一圈上
+    const spare = flat?.cut === "round" ? [x + w * 0.2 - over * 0.3, y + h * 0.9 + over * 0.4] as const : [x - over / 2, y + h * 0.78] as const;
+    const percent = (value: number, all: number) => `${value / all * 100}%`;
+    const paper = (grow: number) => ({ left: percent(x - grow, W), top: percent(y - grow, H), width: percent(w + grow * 2, W), height: percent(h + grow * 2, H) });
 
     return (
         <div className="relative mx-auto w-full max-md:max-w-[260px]" style={{ maxWidth: W, aspectRatio: `${W} / ${H}` }}>
+            {/* eslint-disable @next/next/no-img-element -- 尺寸固定的小图，不用再压。底下那张放大一点，就是印到线外面的颜色 */}
+            {flat && <img src={flat.src.src} alt="" loading="lazy" className="absolute opacity-45" style={paper(over)} />}
+            {flat && <img src={flat.src.src} alt="" loading="lazy" className="absolute" style={paper(0)} />}
+            {/* eslint-enable @next/next/no-img-element */}
             <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true" className="absolute inset-0 size-full overflow-visible">
-                <rect x={x - over} y={y - over} width={w + over * 2} height={h + over * 2} fill={ground} fillOpacity=".45" />
-                <rect x={x} y={y} width={w} height={h} fill={ground} />
+                {!flat && <rect {...box(over)} fill={GROUND[ground]} fillOpacity=".45" />}
+                {!flat && <rect {...box(0)} fill={GROUND[ground]} />}
                 {flap > 0 && <path d={`M${x} ${y}l${w * 0.12} ${-flap}H${x + w * 0.88}L${x + w} ${y}`} fill="none" stroke={INK} strokeWidth="1.5" strokeDasharray="6 5" />}
-                <g transform={`translate(${W / 2} ${y + middle}) scale(${kite})`}>
-                    <path d="M0 -600C80 -520 100 -430 70 -330H-70C-100 -430 -80 -520 0 -600Z" fill={dark ? "#F6F0E4" : "#1F4A3C"} />
-                    <path d="M-900 -330C-640 -470 -260 -440 0 -350C260 -440 640 -470 900 -330C760 -60 380 60 0 60C-380 60 -760 -60 -900 -330Z" fill={product.tone === "red" ? "#E0AE48" : "#CB3B27"} />
-                    <path d="M0 40C74 160 74 300 0 420C-74 300 -74 160 0 40Z" fill={dark ? "#F6F0E4" : "#1F4A3C"} />
-                    <path d="M-560 300C-520 640 -270 800 0 800C270 800 520 640 560 300C440 500 240 566 0 566C-240 566 -440 500 -560 300Z" fill={dark ? "#F1D3C6" : INK} />
-                    <circle cy="-160" r="120" fill="#F1D3C6" />
-                </g>
+                {!flat && <g transform={`translate(${artX} ${artY}) scale(${Math.min(w * 0.36, h * 0.3) / 900})`}><PlainKite dark={dark} red={ground === "red"} /></g>}
                 {foot > 0 && (
                     <>
                         <rect x={x} y={y + h - foot} width={w} height={foot} fill="#F4F1EB" fillOpacity=".3" />
                         <path d={`M${x} ${y + h - foot}H${x + w}`} stroke={line} strokeWidth="1.5" strokeDasharray="6 5" />
                     </>
                 )}
-                <rect x={x + inside} y={y + inside} width={w - inside * 2} height={h - inside * 2 - foot} fill="none" stroke={line} strokeWidth="1.5" strokeDasharray="6 5" />
-                <rect x={x} y={y} width={w} height={h} fill="none" stroke={INK} strokeWidth="2" />
-                <Marks at={[[x, y + h * 0.3], [x - over / 2, y + h * 0.78], [x + w - inside, y + h * 0.3], [W / 2 + (across ? w * 0.27 : 0), y + middle]]} />
+                <rect {...box(-inside, foot)} fill="none" stroke={line} strokeWidth="1.5" strokeDasharray="6 5" />
+                <rect {...box(0)} fill="none" stroke={INK} strokeWidth="2" />
+                <Marks at={[[x + side, y + h * high], [...spare], [x + w - side - inside, y + h * high], [artX + (across && !flat ? w * 0.27 : 0), artY]]} />
             </svg>
-            <LiveName
-                names={[{ at: `translate(${W / 2} ${y + (h - foot) * (across ? 0.76 : 0.78)})`, width: w - inside * 2 - 24, height: Math.min(h * 0.2, 60), lines: across ? 1 : 2, fill: dark ? "#F6F0E4" : INK }]}
-                width={W}
-                height={H}
-            />
+            {flat
+                ? <LiveName names={flat.names.map((spot) => ({ ...spot, at: `translate(${x} ${y}) scale(${scale / 10}) ${spot.at}` }))} width={W} height={H} />
+                : <LiveName names={[{ at: `translate(${W / 2} ${y + (h - foot) * (across ? 0.76 : 0.78)})`, width: w - inside * 2 - 24, height: Math.min(h * 0.2, 60), lines: across ? 1 : 2, fill: dark ? "#F6F0E4" : INK }]} width={W} height={H} />}
         </div>
     );
 }

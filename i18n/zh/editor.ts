@@ -15,6 +15,7 @@ export const editor: Editor = {
     back: "回到产品页",
     name: "这份设计的名字",
     about: "这份设计",
+    sizeLine: "#，@。", // 哪种产品，多大
     blank: "我的设计",
     saved: "已存在这个浏览器里",
     savedShort: "已保存",

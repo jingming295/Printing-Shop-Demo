@@ -29,6 +29,9 @@ export interface Template
 
 type Sized = Pick<Product, "id" | "piece" | "width" | "height">;
 
+// 传单和海报用同一批模板，传单从首页图上那一张开始
+const FIRST: Record<string, string> = { a4: "morning" };
+
 const ALL: Template[] = [...POSTERS, ...CARDS, ...STICKERS, ...PACKETS, ...RAYA_PACKETS, ...STANDEES];
 
 // 卖家改过尺寸的产品，长宽比差太多就改用万能的那几个
@@ -36,7 +39,9 @@ export function templatesFor(product: Sized)
 {
     const { width, height } = designSize(product);
     const own = ALL.filter(({ for: ids, base }) => ids?.includes(product.id) && base && Math.abs(base[0] / base[1] / (width / height) - 1) < 0.03);
-    return own.length ? own : ANY;
+    if (!own.length) return ANY;
+    const first = Math.max(0, own.findIndex(({ id }) => id === FIRST[product.id]));
+    return [...own.slice(first), ...own.slice(0, first)];
 }
 
 export const templateOf = (product: Sized, id: string | null | undefined) => templatesFor(product).find((template) => template.id === id);
