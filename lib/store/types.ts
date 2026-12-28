@@ -44,6 +44,7 @@ export interface OrderLine extends Sold
     id: string;
     product: string;
     name: Words;
+    design?: string; // 从哪个设计来的，那个设计后来可能改了或删了
     title: string; // 设计的名字，没有设计时是空的
     picture: string;
     packs: number;

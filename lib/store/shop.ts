@@ -7,7 +7,7 @@ import { postage, type State } from "@/constants/states";
 import { cents } from "@/lib/measure";
 import type { Doc } from "@/lib/design/types";
 import { clearAll, readAll, readOne, write, type Change, type Table } from "./db";
-import type { BasketLine, Design, Order, Status, StoredFile } from "./types";
+import type { BasketLine, Design, Order, OrderLine, Status, StoredFile } from "./types";
 
 export const NAME_LIMIT = 20;
 export const DEFAULT_NAME = "Kedai Wau";
@@ -24,6 +24,7 @@ export interface Shop
     orders: Order[];
     person: string; // 账单上的名字
     state: State; // 送到哪一州
+    fresh: string | null; // 这次打开网站以后刚下的单
 }
 
 type Kept<T> = (T & { made?: number }) | { id: string; gone: true };
@@ -41,6 +42,7 @@ const START: Shop = {
     orders: SAMPLE_ORDERS,
     person: "",
     state: "01",
+    fresh: null,
 };
 
 let shop = START;
@@ -248,21 +250,21 @@ export const removeLine = (id: string) =>
 export const putBack = (line: BasketLine) =>
     save({ basket: [...shop.basket.filter(({ id }) => id !== line.id), line].sort((a, b) => a.made - b.made) }, [{ table: "basket", put: line }]);
 
-// 购物篮的账。下架或删掉的产品不算
+// 购物篮的账。下架或删掉的产品不算；卖家把最少数量调高了，就按新的算
 export function reckon({ basket, products, designs, state }: Pick<Shop, "basket" | "products" | "designs" | "state">)
 {
     const lines = basket.map((line) =>
     {
         const product = products.find(({ id }) => id === line.product);
-        const counts = !!product?.shown;
-        return { line, product, design: designs.find(({ id }) => id === line.design), counts, amount: counts ? cents(product.price * line.packs) : 0 };
+        const packs = Math.max(line.packs, product?.least ?? 1), counts = !!product?.shown;
+        return { line, product, design: designs.find(({ id }) => id === line.design), packs, counts, amount: counts ? cents(product.price * packs) : 0 };
     });
     const goods = cents(lines.reduce((sum, { amount }) => sum + amount, 0));
     const post = lines.some(({ counts }) => counts) ? postage(state) : 0;
     return { lines, goods, postage: post, total: cents(goods + post) };
 }
 
-export async function placeOrder(person: string, picture: (product: Product) => string)
+export async function placeOrder(person: string)
 {
     const { lines, goods, postage: post, total } = reckon(shop);
     const bought = lines.filter(({ counts }) => counts);
@@ -277,27 +279,37 @@ export async function placeOrder(person: string, picture: (product: Product) => 
         goods,
         total,
         status: "received",
-        lines: bought.map(({ line, product, design, amount }) => ({
+        lines: bought.map(({ line, product, design, packs, amount }) => ({
             id: line.id,
             product: line.product,
             name: product!.name,
+            design: design?.id,
             title: design?.title ?? "",
-            picture: picture(product!),
+            picture: product!.picture,
             price: product!.price,
             per: product!.per,
             pack: product!.pack,
             piece: product!.piece,
-            packs: line.packs,
+            packs,
             amount,
             doc: design && structuredClone(design.doc) as Doc,
             preview: design?.preview,
         })),
     };
     await save(
-        { orders: [...shop.orders, order], basket: shop.basket.filter((line) => !bought.some((item) => item.line.id === line.id)), person },
+        { orders: [...shop.orders, order], basket: shop.basket.filter((line) => !bought.some((item) => item.line.id === line.id)), person, fresh: order.no },
         [{ table: "orders", put: order }, setting("person", person), ...bought.map(({ line }): Change => ({ table: "basket", remove: line.id }))]
     );
     return order;
+}
+
+// 从账单再打开设计。设计已经删掉的话，照订单里那一份放回来
+export async function reopen({ design, product, title, doc, preview }: OrderLine)
+{
+    if (!doc || shop.designs.some(({ id }) => id === design)) return design;
+    const id = design ?? makeId(), now = Date.now();
+    await saveDesign({ id, product, title, doc, preview, made: now, changed: now });
+    return id;
 }
 
 export function setStatus(no: string, status: Status)

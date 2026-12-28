@@ -13,6 +13,17 @@ export function Mark({ size = 30 }: { size?: number })
     );
 }
 
+// 只是标志，不能点：账单上用
+export function Sign({ className }: { className?: string })
+{
+    return (
+        <span className={cn("flex items-center gap-2.5 text-[24px] leading-[30px] font-black tracking-[-0.02em] whitespace-nowrap", className)}>
+            <Mark />
+            ByteSphere
+        </span>
+    );
+}
+
 export function Brand({ label, className }: { label: string; className?: string })
 {
     return (

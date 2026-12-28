@@ -105,6 +105,11 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  /* 弹窗打开时，留给滚动条的那一条也跟着变暗：纸色上盖 45% 的黑 */
+  html:has([data-backdrop][data-open]) {
+    background: #868581;
+  }
+
   /* 编辑器占满整个窗口，页面本身不滚动 */
   html:has([data-full-window]) {
     overflow: hidden;

@@ -22,6 +22,11 @@
     box-shadow: var(--shadow-sheet);
   }
 
+  /* 搁在色块上的一张纸。贴纸裁成圆的，影子也跟着圆 */
+  .resting {
+    filter: drop-shadow(0 1px 1px rgb(40 26 12 / 0.28)) drop-shadow(0 5px 7px rgb(40 26 12 / 0.22));
+  }
+
   /* 页脚是压在上面的第二张纸，只有边上一点影子 */
   .seam {
     background:
@@ -541,6 +546,24 @@
     .lift:hover {
       transform: none;
     }
+  }
+}
+
+/* 打印账单：只印那张单子，白纸黑字 */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  html,
+  .paper,
+  .sheet {
+    background: #fff;
+    box-shadow: none;
+  }
+
+  .shop-page > :not(main) {
+    display: none;
   }
 }
 

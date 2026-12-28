@@ -411,7 +411,12 @@ function FileRow({ file, onDelete }: { file: StoredFile; onDelete: () => void })
     const { width, height } = useEditor((state) => state.doc), { dpi } = printRules(width, height);
     const good = file.type.includes("svg") ? t.sharpAlways : fill(t.sharpTo, num(file.width ?? 0), num(goodWidth(file.width ?? 0, dpi)));
     const [asked, setAsked] = useState(false);
-    const used = () => [store.state.doc, ...getShop().designs.map(({ doc }) => doc)].some(({ pages }) => pages.some(({ items }) => items.some((item) => item.kind === "picture" && item.file === file.id)));
+    // 订单里的设计也算：账单上的印刷文件还要用到这张图
+    const used = () =>
+    {
+        const { designs, orders } = getShop(), ordered = orders.flatMap(({ lines }) => lines);
+        return [store.state, ...designs, ...ordered].some(({ doc }) => doc?.pages.some(({ items }) => items.some((item) => item.kind === "picture" && item.file === file.id)));
+    };
     const remove = () => deleteFile(file.id)?.then(onDelete);
     return (
         <li className="border-t border-work-line py-2">

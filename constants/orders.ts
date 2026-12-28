@@ -1,9 +1,18 @@
-import type { Order } from "@/lib/store/types";
+import type { Words } from "@/lib/lang";
+import type { Order, Status } from "@/lib/store/types";
 import { PRODUCTS } from "@/constants/products";
 import { postage, type State } from "@/constants/states";
 import { cents } from "@/lib/measure";
 
-const sample = (no: string, date: string, person: string, state: State, status: Order["status"], items: [string, number][]): Order =>
+export const STATUS_NAMES: Record<Status, Words> = {
+    received: { en: "Received", ms: "Diterima", zh: "已收到" },
+    checked: { en: "File checked", ms: "Fail disemak", zh: "检查文件" },
+    printing: { en: "Printing", ms: "Dicetak", zh: "印刷中" },
+    posted: { en: "In the post", ms: "Dalam pos", zh: "寄出了" },
+    delivered: { en: "Delivered", ms: "Sampai", zh: "送到了" },
+};
+
+const sample = (no: string, date: string, person: string, state: State, status: Status, items: [string, number][]): Order =>
 {
     const lines = items.map(([id, packs], i) =>
     {

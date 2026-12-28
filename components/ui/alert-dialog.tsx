@@ -18,7 +18,7 @@ function AlertDialogContent({
 }) {
   return (
     <>
-      <AlertDialogPrimitive.AlertDialogBackdrop className="fixed inset-0 z-50 bg-black/40 duration-150 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 data-closed:fill-mode-forwards" />
+      <AlertDialogPrimitive.AlertDialogBackdrop data-backdrop="" className="fixed inset-0 z-50 bg-black/45 duration-150 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 data-closed:fill-mode-forwards" />
       <AlertDialogPrimitive.AlertDialogContent
         className={cn(
           "fixed top-1/2 left-1/2 z-50 m-0 grid max-h-[calc(100dvh-32px)] w-[min(480px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 gap-6 overflow-y-auto border-0 p-7 outline-none duration-150 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 data-closed:fill-mode-forwards max-md:p-5",

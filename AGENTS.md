@@ -6,9 +6,10 @@ Interactive demo of an online print shop for all of Malaysia, in English, Malay 
 
 - Pages: `app/[lang]/`. English has no prefix, `next.config.mjs` rewrites `/products` to `/en/products`
 - Texts: `i18n/{en,ms,zh}/`, one file per page. Short words that belong to data (names, papers) sit in `constants/`
-- Products, prices, minimum orders: `constants/products.ts`. Where the shop name goes on each picture: `constants/pictures.ts`
+- Products, prices, minimum orders: `constants/products.ts`. Where the shop name goes on each picture: `constants/pictures.ts`, on the ready designs of the product pages: `constants/designs.ts`
 - Browser data (name, products, designs, basket, orders): `lib/store/shop.ts`, read with `useShop`
 - Editor: what people see and press in `components/editor/`, drawing, print check, PNG and PDF in `lib/design/`. A design is data in millimetres (`lib/design/types.ts`)
+- Basket, order and bill: `components/order/`. Print files of an order: `lib/printFile.ts`
 - Editor templates: `constants/templates/`. Drawings: `public/art/*.svg`, listed in `constants/art.ts`
 - Money, amounts, sizes and days in three languages: `lib/measure.ts`. Print sizes and margins: `lib/print.ts`
 - Payment with Stripe, not used by the shop's own order: `app/api/create-checkout-session/route.ts`, `app/api/check-session/route.ts`, `lib/stripe.ts`
@@ -48,6 +49,7 @@ Interactive demo of an online print shop for all of Malaysia, in English, Malay 
 - In the Stripe route take product name, price and minimum order from `PRODUCTS` on the server; never trust values sent by the browser.
 - Get Stripe through `getStripe()` inside a request handler; never create a client at module level, the build must work without a key.
 - A design is drawn three times: on screen (`ItemView.tsx`), as PNG (`paint.ts`) and as PDF (`pdf.ts`). Change all three together and compare them.
+- The pictures in `assets/designs/` are renders of the editor templates, and `assets/pictures/editor-*.webp` are screenshots of the editor, all without the shop name. After changing a template or the editor's look, make them again (`_bmad-output/design/README.md` says how).
 - Drawings in `public/art/` hold only `<path>`, and every ink has its own `class`, which is how people recolour them.
 - The editor's three columns start at 1261px (`desk` in `app/globals.css` and in `Editor.tsx`). Below that it is laid out for touch.
 - The site's domain is only in `config/site.ts`. Product slugs and template ids are public addresses, don't change them.
