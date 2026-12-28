@@ -6,6 +6,8 @@ It is a demo: nothing is printed, posted or charged. There is no account and no 
 
 English, Malay and Chinese, each at its own address: `/`, `/ms`, `/zh`.
 
+The editor works without a server too: templates, stickers, photos (JPG, PNG, WebP, SVG, PDF), QR codes, layers and a print check, and it saves a PNG or a PDF with bleed in the browser.
+
 Built with Next.js, TypeScript, Tailwind CSS and [UI SDK](https://ui-sdk.dev), so AI agents can use the shop as well as people.
 
 ## Getting started

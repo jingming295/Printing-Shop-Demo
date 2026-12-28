@@ -72,6 +72,9 @@ export function packCount(lang: Lang, { pack, per, piece }: Omit<Sold, "price">,
     return `${n} ${pack === "box" ? (packs === 1 ? "box" : "boxes") : (packs === 1 ? "pack" : "packs")} of ${size}`;
 }
 
+// 单独出现、前面没有产品名时的数量：10 posters / 50 packs of 10
+export const amount = (lang: Lang, sold: Omit<Sold, "price">, packs: number) => (sold.pack === "single" ? pieces(lang, sold.piece, packs) : packCount(lang, sold, packs));
+
 // 数量和单价：10 at RM 5.50 / 50 packs of 10 at RM 1.20
 export function packLine(lang: Lang, sold: Sold, packs: number)
 {

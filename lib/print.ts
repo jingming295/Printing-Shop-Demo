@@ -11,13 +11,16 @@ export const designSize = ({ piece, width, height }: Pick<Product, "piece" | "wi
 // 易拉架最下面这一截卷在底座里
 export const FOOT = 100;
 
-// 印刷要留的余地：越大的东西站得越远看，照片不必那么细
+// 贴纸、海报和易拉架只印一面
+export const hasBack = ({ piece }: Pick<Product, "piece">) => !["sheet", "poster", "standee"].includes(piece);
+
+// 印刷要留的余地：越大的东西站得越远看，照片不必那么细，二维码却要更大（code，毫米）
 export function printRules(width: number, height: number)
 {
     const long = Math.max(width, height);
-    if (long > 1000) return { bleed: 5, safe: 30, dpi: 100 };
-    if (long > 450) return { bleed: 3, safe: 10, dpi: 150 };
-    return { bleed: 3, safe: 4, dpi: 300 };
+    if (long > 1000) return { bleed: 5, safe: 30, dpi: 100, code: 80 };
+    if (long > 450) return { bleed: 3, safe: 10, dpi: 150, code: 40 };
+    return { bleed: 3, safe: 4, dpi: 300, code: 20 };
 }
 
 // 照片铺满一整面要多少像素，取整到十位

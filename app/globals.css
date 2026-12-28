@@ -13,6 +13,7 @@
   --breakpoint-md: 821px;
   --breakpoint-lg: 1061px;
   --breakpoint-xl: 1181px;
+  --breakpoint-desk: 1261px;
   --breakpoint-2xl: 1401px;
 
   --color-*: initial;
@@ -69,6 +70,10 @@
 
   --shadow-*: initial;
   --shadow-sheet: 0 1px 1px rgb(60 42 22 / 0.16), 0 0 0 1px rgb(60 42 22 / 0.05), 0 12px 26px rgb(60 42 22 / 0.1);
+  --shadow-work: 0 2px 8px rgb(22 24 29 / 0.08);
+  --shadow-panel: 0 0 0 1px rgb(22 24 29 / 0.08), 0 10px 28px rgb(22 24 29 / 0.14);
+  --shadow-page: 0 1px 2px rgb(22 24 29 / 0.14), 0 8px 24px rgb(22 24 29 / 0.14);
+  --shadow-drawer: 0 -6px 18px rgb(22 24 29 / 0.08);
 }
 
 /* shadcn 组件用的名字，全部指到上面的颜色 */
@@ -98,6 +103,13 @@
     @apply bg-paper font-sans text-ink antialiased;
     scrollbar-gutter: stable;
     -webkit-text-size-adjust: 100%;
+  }
+
+  /* 编辑器占满整个窗口，页面本身不滚动 */
+  html:has([data-full-window]) {
+    overflow: hidden;
+    overscroll-behavior: none;
+    scrollbar-gutter: auto;
   }
 
   body {
@@ -140,6 +152,49 @@
     outline: 2px solid var(--color-work-blue);
     outline-offset: 2px;
   }
+}
+
+/* 编辑器里打字的光标 */
+@utility caret-blink {
+  animation: caret-blink 1.06s step-end infinite;
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* 预览里烫金的反光：平时慢慢走过去，手指或鼠标在上面时跟着走 */
+@utility foil-shine {
+  --shine: 50%;
+  background: linear-gradient(108deg, transparent 36%, rgb(255 250 226 / 0.9) 48%, rgb(255 238 184 / 0.5) 54%, transparent 64%) var(--shine) 0 / 280% 100% no-repeat;
+  mask-size: 100% 100%;
+  animation: foil-shine 7s ease-in-out infinite alternate;
+
+  .group[data-held] & {
+    animation: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes foil-shine {
+  from {
+    background-position-x: 110%;
+  }
+
+  to {
+    background-position-x: -10%;
+  }
+}
+
+/* 细细的滚动条，不抢画面 */
+@utility thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #c3c6cc transparent;
 }
 
 /* 金额和数量：等宽、齐线的数字 */

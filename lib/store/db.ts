@@ -86,6 +86,8 @@ export async function write(changes: Change[])
         if (put) work.objectStore(table).put(put);
         if (remove !== undefined) work.objectStore(table).delete(remove);
     }
+    // 不等浏览器自己收尾：页面正在关掉时，这样也写得进去
+    work.commit();
     return finished;
 }
 

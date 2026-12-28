@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 1000">
+<path class="ground" fill="#18402F" d="M5.3 994.7v-617c0-175.6 122.4-244.7 244.7-372.4 122.3 127.7 244.7 196.8 244.7 372.4v617z"/>
+<path class="gold" fill="none" stroke="#E2B65A" stroke-width="10.64" stroke-linejoin="round" d="M5.3 994.7v-617c0-175.6 122.4-244.7 244.7-372.4 122.3 127.7 244.7 196.8 244.7 372.4v617z"/>
+<path class="inside" fill="#113324" d="M38.3 961.7v-577.7c0-155.3 111.7-223.4 211.7-329.7 100 106.3 211.7 174.4 211.7 329.7v577.7z"/>
+<path class="gold" fill="none" stroke="#E2B65A" stroke-width="4.26" stroke-linejoin="round" d="M38.3 961.7v-577.7c0-155.3 111.7-223.4 211.7-329.7 100 106.3 211.7 174.4 211.7 329.7v577.7z"/>
+</svg>

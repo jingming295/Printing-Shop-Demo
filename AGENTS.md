@@ -8,6 +8,8 @@ Interactive demo of an online print shop for all of Malaysia, in English, Malay 
 - Texts: `i18n/{en,ms,zh}/`, one file per page. Short words that belong to data (names, papers) sit in `constants/`
 - Products, prices, minimum orders: `constants/products.ts`. Where the shop name goes on each picture: `constants/pictures.ts`
 - Browser data (name, products, designs, basket, orders): `lib/store/shop.ts`, read with `useShop`
+- Editor: what people see and press in `components/editor/`, drawing, print check, PNG and PDF in `lib/design/`. A design is data in millimetres (`lib/design/types.ts`)
+- Editor templates: `constants/templates/`. Drawings: `public/art/*.svg`, listed in `constants/art.ts`
 - Money, amounts, sizes and days in three languages: `lib/measure.ts`. Print sizes and margins: `lib/print.ts`
 - Payment with Stripe, not used by the shop's own order: `app/api/create-checkout-session/route.ts`, `app/api/check-session/route.ts`, `lib/stripe.ts`
 - AI agent access and approval dialog: `components/AgentBridge.tsx`
@@ -19,6 +21,8 @@ Interactive demo of an online print shop for all of Malaysia, in English, Malay 
 - There is no test suite or CI. Before finishing, run `yarn lint`, `yarn typecheck` and `yarn build`; none of them needs a Stripe key.
 - After changing any Chinese text run `uv run scripts/fonts.py --ui`, otherwise new characters show in another font. `--check` tells you if some are missing.
 - Test languages, 404 pages and links on a build (`yarn build && yarn start`), not only with `yarn dev`.
+- `next dev` writes its own blocks into this file at every start. Take them out before you commit.
+- `public/pdfjs/` is copied from `pdfjs-dist` before `yarn dev` and `yarn build` (`scripts/pdf-files.mjs`). Don't edit or commit it.
 
 ## Updating dependencies
 
@@ -43,6 +47,9 @@ Interactive demo of an online print shop for all of Malaysia, in English, Malay 
 - Images break out of their ink blocks by design. Their air and widths are data in `constants/pictures.ts`; a block must never show empty ink around its picture.
 - In the Stripe route take product name, price and minimum order from `PRODUCTS` on the server; never trust values sent by the browser.
 - Get Stripe through `getStripe()` inside a request handler; never create a client at module level, the build must work without a key.
-- The site's domain is only in `config/site.ts`. Product slugs are public addresses, don't change them.
+- A design is drawn three times: on screen (`ItemView.tsx`), as PNG (`paint.ts`) and as PDF (`pdf.ts`). Change all three together and compare them.
+- Drawings in `public/art/` hold only `<path>`, and every ink has its own `class`, which is how people recolour them.
+- The editor's three columns start at 1261px (`desk` in `app/globals.css` and in `Editor.tsx`). Below that it is laid out for touch.
+- The site's domain is only in `config/site.ts`. Product slugs and template ids are public addresses, don't change them.
 - When a product's look, price or name changes, its share picture in `public/share/` may need a new one (1200 × 630, no text).
 - Uploaded artwork stays in the browser. Do not add upload storage or any other server storage unless asked.

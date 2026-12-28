@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Copied from node_modules by scripts/pdf-files.mjs:
+    "public/pdfjs/**",
     // Local planning and design files, not in git:
     "_bmad-output/**",
     "taste/**",
