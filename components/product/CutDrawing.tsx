@@ -66,7 +66,7 @@ export function CutDrawing({ product, flat }: { product: Product; flat?: Flat })
     const [w, h] = [width * scale, height * scale];
     // 实际只有几毫米，画大一点才看得到
     const over = Math.max(9, bleed * scale);
-    const inside = Math.max(11, safe * scale);
+    const inside = Math.max(7, safe * scale);
     const flap = product.piece === "packet" ? 46 : 0;
     const [W, H] = [w + over * 2 + 30, h + over * 2 + 30 + flap];
     const [x, y] = [(W - w) / 2, (H - h + flap) / 2];
@@ -88,7 +88,7 @@ export function CutDrawing({ product, flat }: { product: Product; flat?: Flat })
     return (
         <div className="relative mx-auto w-full max-md:max-w-[260px]" style={{ maxWidth: W, aspectRatio: `${W} / ${H}` }}>
             {/* eslint-disable @next/next/no-img-element -- 尺寸固定的小图，不用再压。底下那张放大一点，就是印到线外面的颜色 */}
-            {flat && <img src={flat.src.src} alt="" loading="lazy" className="absolute opacity-45" style={paper(over)} />}
+            {flat && <img src={flat.src.src} alt="" loading="lazy" className="absolute object-cover opacity-45" style={paper(over)} />}
             {flat && <img src={flat.src.src} alt="" loading="lazy" className="absolute" style={paper(0)} />}
             {/* eslint-enable @next/next/no-img-element */}
             <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true" className="absolute inset-0 size-full overflow-visible">
@@ -102,7 +102,8 @@ export function CutDrawing({ product, flat }: { product: Product; flat?: Flat })
                         <path d={`M${x} ${y + h - foot}H${x + w}`} stroke={line} strokeWidth="1.5" strokeDasharray="6 5" />
                     </>
                 )}
-                <rect {...box(-inside, foot)} fill="none" stroke={line} strokeWidth="1.5" strokeDasharray="6 5" />
+                {/* 有脚座时，下边就是脚座那条线 */}
+                <rect {...box(-inside, foot && foot - inside)} fill="none" stroke={line} strokeWidth="1.5" strokeDasharray="6 5" />
                 <rect {...box(0)} fill="none" stroke={INK} strokeWidth="2" />
                 <Marks at={[[x + side, y + h * high], [...spare], [x + w - side - inside, y + h * high], [artX + (across && !flat ? w * 0.27 : 0), artY]]} />
             </svg>

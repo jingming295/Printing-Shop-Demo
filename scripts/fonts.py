@@ -69,7 +69,7 @@ CHINESE = [("Noto Serif SC", "NotoSerifSC", 900), ("Noto Sans SC", "NotoSansSC",
 
 # 网站自己的文字，一行一个文件，页面只下载用得到的那几个
 UI_PARTS = [
-    ("latin-pages", ["i18n/en", "i18n/ms"]),
+    ("latin-pages", ["i18n/en", "i18n/ms", "components/site/Languages.tsx"]),
     ("shared", ["i18n/zh/common.ts", "constants", "config", "lib/measure.ts"]),
     ("home", ["i18n/zh/home.ts"]),
     ("products", ["i18n/zh/products.ts", "i18n/zh/product.ts", "i18n/zh/about.ts"]),

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useWords } from "@/components/WordsProvider";
 import { useEditor, usePage, useStore } from "@/lib/design/editor";
 import type { Box, Point } from "@/lib/design/geometry";
@@ -48,9 +48,12 @@ export function Stage({ phone, pad, className, children }: { phone: boolean; pad
     const [marquee, setMarquee] = useState<Box | null>(null);
     const [top, right, bottom, left] = pad;
 
-    useEffect(() =>
+    // 画出来之前先量好，不然纸会先出现在角落，再跳到中间
+    useLayoutEffect(() =>
     {
-        const stage = box.current!, watch = new ResizeObserver(() => store.resize({ width: stage.clientWidth, height: stage.clientHeight, pad: [top, right, bottom, left] }));
+        const stage = box.current!, measure = () => store.resize({ width: stage.clientWidth, height: stage.clientHeight, pad: [top, right, bottom, left] });
+        const watch = new ResizeObserver(measure);
+        measure();
         watch.observe(stage);
         return () => watch.disconnect();
     }, [store, top, right, bottom, left]);

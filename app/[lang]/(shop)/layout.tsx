@@ -1,3 +1,5 @@
+import { preload } from "react-dom";
+import grain from "@/assets/pictures/grain.webp";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { getTexts } from "@/i18n";
@@ -6,6 +8,8 @@ import type { Lang } from "@/lib/lang";
 export default async function ShopLayout({ children, params }: LayoutProps<"/[lang]">)
 {
     const t = getTexts((await params).lang as Lang).common;
+    // 整页都是这张纸。样式表里才提到它，不先说一声就会最后才下载
+    preload(grain.src, { as: "image", fetchPriority: "high" });
 
     return (
         <div className="shop-page paper min-h-dvh overflow-x-clip">
