@@ -98,7 +98,10 @@ export function PhoneTop({ packs }: { packs: number })
         <header className="flex h-15 flex-none items-center gap-0.5 border-b border-work-line bg-white pr-3 pl-1">
             <PageLink href={productPath(product)} aria-label={t.back} className={buttonVariants({ variant: "work-ghost", size: "icon" })}><Icon name="back" size={22} weight={2} /></PageLink>
             <div className="min-w-0 flex-1">
-                <Name className="w-full text-[16px] leading-5" />
+                {/* 点到格子上面或下面一点也算，手指才点得准 */}
+                <label className="relative isolate block before:absolute before:inset-x-0 before:-top-2.75 before:-bottom-2.5 before:-z-1">
+                    <Name className="w-full text-[16px] leading-5" />
+                </label>
                 <AgentInfo label={t.about} value={line}>
                     <p role="status" className="truncate text-[13px] leading-[17px] text-work-soft">{saved === t.saved ? t.savedShort : saved}</p>
                 </AgentInfo>

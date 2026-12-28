@@ -28,6 +28,8 @@ const PANELS: Record<Tool, React.ComponentType<PanelProps>> = {
 
 const isTool = (drawer: Drawer | null): drawer is Tool => TOOLS.some((tool) => tool === drawer);
 
+const LEAVING = ["beforeunload", "pagehide"] as const;
+
 function useMedia(query: string)
 {
     return useSyncExternalStore((changed) =>
@@ -127,11 +129,12 @@ function Opened({ store, packs }: { store: EditorStore; packs: number })
     {
         const keep = () => { store.flush(); };
         const hidden = () => { if (document.visibilityState === "hidden") keep(); };
-        window.addEventListener("pagehide", keep);
+        // 换到别的网站时，Safari 只有 beforeunload 还来得及写进去；手机上关掉要靠另外两个
+        for (const leaving of LEAVING) window.addEventListener(leaving, keep);
         document.addEventListener("visibilitychange", hidden);
         return () =>
         {
-            window.removeEventListener("pagehide", keep);
+            for (const leaving of LEAVING) window.removeEventListener(leaving, keep);
             document.removeEventListener("visibilitychange", hidden);
             keep();
         };

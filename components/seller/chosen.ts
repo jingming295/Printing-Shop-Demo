@@ -47,11 +47,12 @@ export function useChosen(name: "no" | "id")
         if (!asked && before)
         {
             const row = document.querySelector<HTMLElement>(`[data-row="${CSS.escape(back ?? before)}"]`);
-            window.history.scrollRestoration = "auto";
             window.scrollTo(0, top ?? 0);
             (row ?? document.getElementById("content"))?.focus({ preventScroll: true });
             if (back || top === undefined) row?.scrollIntoView({ block: "center" });
             last.current.top = last.current.back = undefined;
+            // Safari 在这之后才自己滚，太早改回 auto 会被它滚回原来的地方
+            requestAnimationFrame(() => { window.history.scrollRestoration = "auto"; });
         }
     }, [asked]);
 

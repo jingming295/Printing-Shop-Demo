@@ -50,16 +50,25 @@ function open()
     return opening;
 }
 
+// Safari 的无痕窗口存不住 Blob：不报错，但整行都不见了。所以写进去的是原始字节，读出来再变回 Blob
+const pack = async (row: object) => ("data" in row && row.data instanceof Blob ? { ...row, data: await row.data.arrayBuffer() } : row);
+
+function unpack<T>(row: T): T
+{
+    const { data, type } = (row ?? {}) as { data?: unknown; type?: string };
+    return data instanceof ArrayBuffer ? { ...row, data: new Blob([data], { type }) } : row;
+}
+
 export async function readAll<T>(table: Table)
 {
     const db = await open();
-    return done(db.transaction(table).objectStore(table).getAll() as IDBRequest<T[]>);
+    return (await done(db.transaction(table).objectStore(table).getAll() as IDBRequest<T[]>)).map(unpack);
 }
 
 export async function readOne<T>(table: Table, key: string)
 {
     const db = await open();
-    return done(db.transaction(table).objectStore(table).get(key) as IDBRequest<T | undefined>);
+    return unpack(await done(db.transaction(table).objectStore(table).get(key) as IDBRequest<T | undefined>));
 }
 
 export interface Change
@@ -72,6 +81,8 @@ export interface Change
 // 一组改动要么全部写进去，要么一个都不写
 export async function write(changes: Change[])
 {
+    // 事务开始以后不能再等别的事，所以先换好
+    const rows = await Promise.all(changes.map(async ({ put, ...change }) => ({ ...change, put: put && await pack(put) })));
     const db = await open();
     const tables = [...new Set(changes.map((change) => change.table))];
     const work = db.transaction(tables, "readwrite");
@@ -81,7 +92,7 @@ export async function write(changes: Change[])
         work.onabort = () => reject(work.error);
         work.onerror = () => reject(work.error);
     });
-    for (const { table, put, remove } of changes)
+    for (const { table, put, remove } of rows)
     {
         if (put) work.objectStore(table).put(put);
         if (remove !== undefined) work.objectStore(table).delete(remove);
