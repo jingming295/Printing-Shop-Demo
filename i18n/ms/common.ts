@@ -3,6 +3,10 @@ import type { Common } from "../en/common";
 export const common: Common = {
     demo: "Kedai demo oleh ByteSphere. Tiada apa-apa dicetak dan tiada bayaran dikenakan.",
     foot: "Kedai ini hanya demo. Pesanan, fail dan perubahan kekal dalam pelayar anda. Tiada apa-apa dicetak dan tiada bayaran dikenakan.",
+    analytics: "Tetapan analitik",
+    analyticsAsk: "Boleh kami guna kuki Google Analytics untuk mengira paparan halaman dan pesanan demo yang selesai? Fail dan butiran pesanan kekal dalam pelayar anda.",
+    analyticsNo: "Tolak",
+    analyticsYes: "Benarkan",
     skip: "Terus ke kandungan",
     language: "Bahasa",
     products: "Produk",

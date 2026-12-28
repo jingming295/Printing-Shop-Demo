@@ -3,6 +3,10 @@ import type { Common } from "../en/common";
 export const common: Common = {
     demo: "ByteSphere 的示范网店。不会真的印，也不会收钱。",
     foot: "这是一家示范网店。订单、文件和改动都只留在你的浏览器里。不会真的印，也不会收钱。",
+    analytics: "统计设置",
+    analyticsAsk: "可以使用 Google Analytics Cookie 统计页面浏览次数和模拟下单次数吗？文件和订单详情只留在你的浏览器里。",
+    analyticsNo: "拒绝",
+    analyticsYes: "允许",
     skip: "跳到内容",
     language: "语言",
     products: "产品",

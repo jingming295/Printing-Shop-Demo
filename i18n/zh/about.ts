@@ -2,7 +2,7 @@ import type { About } from "../en/about";
 
 export const about: About = {
     title: "关于这家示范印刷网店 | ByteSphere",
-    description: "这家示范印刷网店，编辑器、PDF、账单和卖家模式真的能用；印刷、收钱和寄送都不会发生。所有东西只留在你的浏览器里。",
+    description: "这家示范印刷网店，编辑器、PDF、账单和卖家模式真的能用；印刷、收钱和寄送都不会发生。设计和订单只留在你的浏览器里。",
     heading: "一家什么都\n不印的印刷店",
     lead: "ByteSphere 做这家店，是想让你看看，网上印刷店可以做到什么。",
     play: "每个按钮都可以点，弄不坏。",

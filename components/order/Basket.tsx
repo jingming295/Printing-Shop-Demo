@@ -5,6 +5,7 @@ import { AgentInfo } from "@/components/AgentInfo";
 import { DesignThumb } from "@/components/order/DesignThumb";
 import { PageLink } from "@/components/PageLink";
 import { Stepper } from "@/components/product/Stepper";
+import { trackDemoOrder } from "@/components/site/Analytics";
 import { Sign } from "@/components/site/Brand";
 import { StateSelect } from "@/components/site/StateSelect";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -152,7 +153,11 @@ export function Basket()
     {
         setSent(getShop());
         const order = await placeOrder(who.trim());
-        if (order) return navigate(link(lang, `/bill?no=${order.no}`));
+        if (order)
+        {
+            trackDemoOrder();
+            return navigate(link(lang, `/bill?no=${order.no}`));
+        }
         setSent(null);
     };
     const [before, after] = t.to.split("#");

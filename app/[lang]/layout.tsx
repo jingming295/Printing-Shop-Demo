@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { preload } from "react-dom";
 import "../globals.css";
 import { AgentBridge } from "@/components/AgentBridge";
+import { Analytics } from "@/components/site/Analytics";
 import { StoreKeeper } from "@/components/site/StoreKeeper";
 import { WordsProvider } from "@/components/WordsProvider";
 import { SITE_NAME, SITE_URL } from "@/config/site";
@@ -36,6 +37,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
                 <WordsProvider lang={lang} words={{ common: getTexts(lang).common }}>
                     {children}
                     <StoreKeeper />
+                    <Analytics />
                     <AgentBridge />
                 </WordsProvider>
             </body>

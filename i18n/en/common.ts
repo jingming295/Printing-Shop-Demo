@@ -1,6 +1,10 @@
 export const common = {
     demo: "Demo shop by ByteSphere. Nothing is printed and nobody is charged.",
     foot: "This shop is a demo. Orders, files and changes stay in your browser. Nothing is printed and nobody is charged.",
+    analytics: "Analytics settings",
+    analyticsAsk: "May we use Google Analytics cookies to count page views and completed demo orders? Your files and order details stay in your browser.",
+    analyticsNo: "Decline",
+    analyticsYes: "Allow",
     skip: "Skip to the content",
     language: "Language",
     products: "Products",
