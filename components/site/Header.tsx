@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { startTransition, useEffect, useRef, useState } from "react";
 import { useSelectedLayoutSegments } from "next/navigation";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Icon } from "@/components/Icon";
@@ -107,7 +107,8 @@ export function Header()
                             <PageLink
                                 key={href}
                                 href={href}
-                                onClick={() => setOpen(false)}
+                                // 新页面准备好再收起菜单，弱网时不露出原页面
+                                onClick={() => startTransition(() => setOpen(false))}
                                 className="block border-b border-hair py-[9px] text-center font-head text-[38px] leading-[50px] tracking-[-0.02em] text-ink no-underline"
                             >
                                 {label}

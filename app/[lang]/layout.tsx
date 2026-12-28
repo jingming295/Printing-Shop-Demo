@@ -3,6 +3,7 @@ import { preload } from "react-dom";
 import "../globals.css";
 import { AgentBridge } from "@/components/AgentBridge";
 import { Analytics } from "@/components/site/Analytics";
+import { PageTransition } from "@/components/site/PageTransition";
 import { StoreKeeper } from "@/components/site/StoreKeeper";
 import { WordsProvider } from "@/components/WordsProvider";
 import { SITE_NAME, SITE_URL } from "@/config/site";
@@ -35,7 +36,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <html lang={HTML_LANG[lang]}>
             <body>
                 <WordsProvider lang={lang} words={{ common: getTexts(lang).common }}>
-                    {children}
+                    <PageTransition>{children}</PageTransition>
                     <StoreKeeper />
                     <Analytics />
                     <AgentBridge />

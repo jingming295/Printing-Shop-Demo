@@ -1,6 +1,9 @@
 import { useEffect, useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
+// 链接和程序跳转用同一套转场。锚点交给浏览器滚动。
+export const transitionTypes = (href: string) => href.includes("#") ? undefined : ["page"];
+
 // 返回的 Promise 在新页面显示后才完成，按钮把它交给 UI SDK，AI 就不会以为点击没反应
 export function useNavigate()
 {
@@ -22,6 +25,6 @@ export function useNavigate()
     {
         finish.current?.();
         finish.current = resolve;
-        startTransition(() => router.push(href));
+        startTransition(() => router.push(href, { transitionTypes: transitionTypes(href) }));
     });
 }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Button } from "@ui-sdk/react/button";
-import { useNavigate } from "@/hooks/useNavigate";
+import { transitionTypes, useNavigate } from "@/hooks/useNavigate";
 import { useLang } from "@/components/WordsProvider";
 import { link } from "@/lib/lang";
 
@@ -20,7 +20,7 @@ export function PageLink({ href, prefetch, onClick, ...props }: PageLinkProps)
     const target = link(useLang(), href);
     return (
         <Button
-            render={<Link href={target} prefetch={prefetch} />}
+            render={<Link href={target} prefetch={prefetch} transitionTypes={transitionTypes(href)} />}
             onClick={(event, details) =>
             {
                 const first = onClick?.(event, details);

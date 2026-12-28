@@ -94,7 +94,7 @@ export function SellerFrame({ children }: { children: React.ReactNode })
                     {t.leave}
                 </PageLink>
             </header>
-            <div className="flex flex-1 max-md:flex-col">{children}</div>
+            <div data-seller-pages className="flex flex-1 max-md:flex-col">{children}</div>
             <Leaving />
             <p role="status" className="sr-only">{desk.said}</p>
         </div>

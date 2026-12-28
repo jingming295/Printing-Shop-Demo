@@ -176,6 +176,66 @@
   }
 }
 
+/* 只截离开的内容。旧画面不挡鼠标和触摸，也不随着新页面的高度拉伸。 */
+html,
+.live-page > * {
+  view-transition-name: none !important;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(screen),
+::view-transition-new(screen) {
+  animation: none;
+}
+
+::view-transition-old(screen) {
+  z-index: 1;
+  animation: page-out 125ms ease-out both;
+}
+
+::view-transition-old(.language) {
+  animation: page-out 190ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .page-in {
+    animation: page-in 265ms cubic-bezier(0.2, 0.7, 0.2, 1) 45ms backwards;
+  }
+
+  .language-in {
+    animation: language-in 190ms ease-out;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0.08;
+    translate: 0 12px;
+  }
+}
+
+@keyframes language-in {
+  from {
+    opacity: 0.35;
+  }
+}
+
+@media print, (prefers-reduced-motion: reduce) {
+  ::view-transition-old(screen) {
+    display: none;
+    animation: none;
+  }
+}
+
 /* 编辑器里打字的光标 */
 @utility caret-blink {
   animation: caret-blink 1.06s step-end infinite;
