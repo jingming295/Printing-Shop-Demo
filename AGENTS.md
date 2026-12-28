@@ -16,6 +16,7 @@ Interactive demo of an online print shop for all of Malaysia, in English, Malay 
 - Money, amounts, sizes and days in three languages: `lib/measure.ts`. Print sizes and margins: `lib/print.ts`
 - Payment with Stripe, not used by the shop's own order: `app/api/create-checkout-session/route.ts`, `app/api/check-session/route.ts`, `lib/stripe.ts`
 - AI agent access and approval dialog: `components/AgentBridge.tsx`
+- The live site's machine: `deploy/`. Every push to `master` goes online by itself within a few minutes; changes in `deploy/` only after someone runs `setup.sh` there again
 - Colors, radii, fonts, breakpoints: `app/globals.css`. Paper, ink blocks and their layout: `app/shop.css`
 
 ## Running and verifying

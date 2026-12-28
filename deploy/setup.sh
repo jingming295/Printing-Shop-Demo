@@ -1,0 +1,54 @@
+#!/bin/bash
+# 把一台新的 Debian 13 或 Ubuntu 24.04 变成这个网站的机器：Node、cloudflared、网站本身和自动更新。
+# 用 root 跑，和这个文件夹里的其他文件放在一起；改过文件以后再跑一次也没关系。
+# 隧道的 token 不在仓库里，先放进 /etc/printingdemo/tunnel-token（README 有写）。
+set -euo pipefail
+
+here=$(cd "$(dirname "$0")" && pwd)
+export DEBIAN_FRONTEND=noninteractive
+
+# 构建要用 1.2 GB 内存，2 GB 的机器会很紧，备一块交换空间
+if [ -z "$(swapon --show --noheadings)" ] && [ ! -e /swapfile ]
+then
+    fallocate -l 2G /swapfile
+    chmod 600 /swapfile
+    mkswap /swapfile > /dev/null
+    swapon /swapfile
+    echo "/swapfile none swap sw 0 0" >> /etc/fstab
+fi
+
+apt-get -q update
+apt-get -q -y install --no-install-recommends ca-certificates curl git gnupg unattended-upgrades
+
+# Node 24 和 cloudflared 都从他们自己的软件源装
+curl -fsSL https://deb.nodesource.com/gpgkey/nodesource.gpg.key | gpg --dearmor --yes -o /usr/share/keyrings/nodesource.gpg
+echo "deb [signed-by=/usr/share/keyrings/nodesource.gpg] https://deb.nodesource.com/node_24.x nodistro main" > /etc/apt/sources.list.d/nodesource.list
+curl -fsSL https://pkg.cloudflare.com/cloudflare-main.gpg -o /usr/share/keyrings/cloudflare-main.gpg
+echo "deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared any main" > /etc/apt/sources.list.d/cloudflared.list
+apt-get -q update
+apt-get -q -y install --no-install-recommends nodejs cloudflared
+
+# 安全更新每天自己装，Node 和 cloudflared 也算在内
+cat > /etc/apt/apt.conf.d/52printingdemo <<'CONF'
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+Unattended-Upgrade::Origins-Pattern { "site=deb.nodesource.com"; "site=pkg.cloudflare.com"; };
+CONF
+
+# 对外只留 SSH：有些系统会开着局域网找名字的端口，这里用不到
+if systemctl -q is-active systemd-resolved
+then
+    mkdir -p /etc/systemd/resolved.conf.d
+    printf '[Resolve]\nLLMNR=no\nMulticastDNS=no\n' > /etc/systemd/resolved.conf.d/printingdemo.conf
+    systemctl restart systemd-resolved
+fi
+
+id printingdemo > /dev/null 2>&1 || useradd --system --create-home --home-dir /srv/printingdemo --shell /usr/sbin/nologin printingdemo
+install -m 755 "$here/update.sh" /srv/printingdemo/update.sh
+install -m 644 "$here"/printingdemo*.service "$here"/printingdemo*.timer /etc/systemd/system/
+install -d -m 700 /etc/printingdemo
+systemctl daemon-reload
+systemctl enable -q printingdemo.service printingdemo-tunnel.service
+systemctl restart printingdemo.service printingdemo-tunnel.service
+systemctl enable -q --now printingdemo-update.timer
+echo "Ready. The first version is being built: journalctl -fu printingdemo-update"

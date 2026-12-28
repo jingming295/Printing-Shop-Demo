@@ -1,0 +1,22 @@
+[Unit]
+Description=Printing demo website
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+# 第一版还没建好时先等着。update.sh 换版本时按 pid 停掉它，systemd 马上再开，用的就是新版本
+[Service]
+User=printingdemo
+WorkingDirectory=/srv/printingdemo
+Environment=NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
+ExecStart=/bin/sh -c 'until cd current 2>/dev/null; do sleep 1; done; echo $$$$ > /srv/printingdemo/pid; exec /usr/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3004'
+Restart=always
+RestartSec=200ms
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/srv/printingdemo
+
+[Install]
+WantedBy=multi-user.target

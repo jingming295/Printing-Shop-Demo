@@ -1,0 +1,10 @@
+[Unit]
+Description=Every minute: look for a new version of the printing demo
+
+[Timer]
+OnBootSec=30s
+OnUnitInactiveSec=1min
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

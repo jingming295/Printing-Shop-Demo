@@ -1,0 +1,20 @@
+[Unit]
+Description=Look for a new version of the printing demo on GitHub
+After=network-online.target
+Wants=network-online.target
+
+# 内存不够时先停掉构建，不要停网站
+[Service]
+Type=oneshot
+User=printingdemo
+Environment=HOME=/srv/printingdemo NEXT_TELEMETRY_DISABLED=1
+ExecStart=/srv/printingdemo/update.sh
+TimeoutStartSec=20min
+Nice=10
+IOSchedulingClass=idle
+OOMScoreAdjust=500
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/srv/printingdemo

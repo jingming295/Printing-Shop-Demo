@@ -38,6 +38,21 @@ None are needed for the shop itself. The Stripe Checkout routes are kept for lat
 | `STRIPE_SECRET_KEY` | `/api/create-checkout-session` and `/api/check-session` (use a `sk_test_...` key) | none, the routes answer with an error |
 | `CLIENT_URL` | Where Stripe redirects back to | the site that started the checkout |
 
+## On a server
+
+`deploy/` turns a new Debian 13 or Ubuntu 24.04 machine (2 cores, 2 GB of memory, 20 GB of disk) into the live site. Visitors reach it only through a Cloudflare Tunnel, no port is open for them.
+
+1. Make a tunnel in Cloudflare and point the site's hostname to `http://127.0.0.1:3004`.
+2. Copy `deploy/` to the machine and save the tunnel's token there in `/etc/printingdemo/tunnel-token`, readable by root only.
+3. Run `deploy/setup.sh` as root. Run it again after changing anything in `deploy/`.
+
+From then on every push to `master` goes online by itself. The machine asks GitHub once a minute, builds a new version next to the running one, opens a few of its pages and then switches, which takes about a second. A version that fails on the way is left out: the old one stays online until the next push.
+
+```bash
+journalctl -u printingdemo-update                    # what the updates did
+systemctl status printingdemo printingdemo-tunnel   # the site and its tunnel
+```
+
 ## Credits
 
 All pictures, goats, kites and stickers were made for this demo. Fonts are open fonts, their licence is in `public/fonts/OFL.txt`. The map shapes come from [Natural Earth](https://www.naturalearthdata.com/).
