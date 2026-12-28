@@ -22,6 +22,7 @@ export const about: About = {
     ],
     keeps: "东西都留在\n你的浏览器里",
     keepsText: "设计、订单和改动，都存在这台设备的这个浏览器里，不会传给我们。\n换一台手机打开，就是一家全新的店。",
+    counted: "你说可以，Google Analytics 才会统计看了哪些页面、完成了几次示范订单。名字、设计和订单内容，它都拿不到。每一页最底下都能改。",
     drawn: "都是为这家店画的",
     drawnText: "羊、风筝、贴纸、产品图，全是新画的。\n地图形状来自 Natural Earth。",
 };

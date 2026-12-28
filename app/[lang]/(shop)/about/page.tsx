@@ -58,6 +58,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">)
                 <div>
                     <h2 className="text-section lines-pre max-md:text-[34px]">{t.keeps}</h2>
                     <p className="lines-pre mt-3.5 font-medium text-pretty">{t.keepsText}</p>
+                    <p className="mt-3.5 font-medium text-pretty max-md:text-balance">{t.counted}</p>
                     <Reset />
                 </div>
             </section>

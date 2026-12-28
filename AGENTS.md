@@ -15,6 +15,7 @@ Interactive demo of an online print shop for all of Malaysia, in English, Malay 
 - Editor templates: `constants/templates/`. Drawings: `public/art/*.svg`, listed in `constants/art.ts`
 - Money, amounts, sizes and days in three languages: `lib/measure.ts`. Print sizes and margins: `lib/print.ts`
 - Payment with Stripe, not used by the shop's own order: `app/api/create-checkout-session/route.ts`, `app/api/check-session/route.ts`, `lib/stripe.ts`
+- Visitor statistics (Google Analytics, only on the real domain and only after the visitor says yes): `components/site/Analytics.tsx`. A new page is counted only after its path is added to `pages` there
 - AI agent access and approval dialog: `components/AgentBridge.tsx`
 - The live site's machine: `deploy/`. Every push to `master` goes online by itself within a few minutes; changes in `deploy/` only after someone runs `setup.sh` there again
 - Colors, radii, fonts, breakpoints: `app/globals.css`. Paper, ink blocks and their layout: `app/shop.css`
@@ -57,4 +58,5 @@ Interactive demo of an online print shop for all of Malaysia, in English, Malay 
 - The editor's three columns start at 1261px (`desk` in `app/globals.css` and in `Editor.tsx`). Below that it is laid out for touch.
 - The site's domain is only in `config/site.ts`. Product slugs and template ids are public addresses, don't change them.
 - When a product's look, price or name changes, its share picture in `public/share/` may need a new one (1200 × 630, no text).
+- Google gets page paths and `demo_order_complete`, nothing else: no names, order numbers, design ids or anything after `?`. The About page promises this in three languages.
 - Uploaded artwork stays in the browser. Do not add upload storage or any other server storage unless asked.

@@ -1,5 +1,6 @@
 import { preload } from "react-dom";
 import grain from "@/assets/pictures/grain.webp";
+import { AnalyticsAsk } from "@/components/site/Analytics";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { getTexts } from "@/i18n";
@@ -19,6 +20,7 @@ export default async function ShopLayout({ children, params }: LayoutProps<"/[la
             <Header />
             <main id="content">{children}</main>
             <Footer t={t} />
+            <AnalyticsAsk />
         </div>
     );
 }

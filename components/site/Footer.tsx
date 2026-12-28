@@ -1,7 +1,7 @@
 import Image from "next/image";
 import seal from "@/assets/pictures/seal.webp";
 import { PageLink } from "@/components/PageLink";
-import { AnalyticsChoice } from "@/components/site/Analytics";
+import { AnalyticsSettings } from "@/components/site/Analytics";
 import { Brand } from "@/components/site/Brand";
 import type { Texts } from "@/i18n";
 import { fill } from "@/lib/fill";
@@ -33,7 +33,7 @@ export function Footer({ t }: { t: Texts["common"] })
                         </PageLink>
                     ))}
                 </nav>
-                <AnalyticsChoice />
+                <AnalyticsSettings />
             </div>
         </footer>
     );

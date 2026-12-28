@@ -20,6 +20,7 @@ export const about = {
     ],
     keeps: "It all stays in your browser",
     keepsText: "Your designs, orders and changes are kept in this browser, on this device. They are never sent to us. On another phone, the shop starts fresh.",
+    counted: "If you say yes, Google Analytics counts pages and finished practice orders, never your name, your designs or what you ordered. Change your answer at the end of any page.",
     drawn: "Drawn for this shop",
     drawnText: "The goats, kites, stickers and product pictures were all made for this demo. The map shapes come from Natural Earth.",
 };

@@ -2,16 +2,17 @@
 
 import { usePathname } from "next/navigation";
 import Script from "next/script";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 import { useWords } from "@/components/WordsProvider";
 import { SITE_URL } from "@/config/site";
 import { PRODUCTS } from "@/constants/products";
+import { useShop } from "@/lib/store/shop";
 
 const ID = "G-ZN2YGBE9T8";
 const DISABLE = `ga-disable-${ID}` as const;
 const CHOICE = "shop-analytics";
-const pages = new Set(["/", "/about", "/products", "/products/mine", "/basket", "/bill", "/editor",
+const pages = new Set(["/", "/about", "/products", "/products/mine", "/basket", "/bill", "/editor", "/seller", "/seller/products",
     ...PRODUCTS.map(({ slug }) => `/products/${slug}`)]);
 
 type Choice = "yes" | "no" | "ask" | null;
@@ -39,31 +40,96 @@ function subscribe(change: () => void)
 
 const useChoice = () => useSyncExternalStore(subscribe, choice, () => null);
 
-export function AnalyticsChoice()
+// 页脚的按钮在一处，问题在另一处：记住是哪个按钮打开的，答完把焦点还给它
+let opener: HTMLElement | null = null;
+const useOpener = () => useSyncExternalStore(subscribe, () => opener, () => null);
+
+function setOpener(button: HTMLElement | null)
+{
+    opener = button;
+    window.dispatchEvent(new Event(CHOICE));
+}
+
+// 页脚里的按钮，随时可以改
+export function AnalyticsSettings()
 {
     const saved = useChoice();
-    const [editing, setEditing] = useState(false);
     const t = useWords("common");
     if (!saved) return null;
+    return <Button data-agent-hidden variant="text" size="text" onClick={(event) => setOpener(event.currentTarget)}>{t.analytics}</Button>;
+}
+
+// 一进门先看店：往下看过半屏，或者去了第二页，才问
+function useSettled()
+{
+    const pathname = usePathname();
+    const [first] = useState(pathname);
+    const [settled, setSettled] = useState(false);
+    if (!settled && pathname !== first) setSettled(true);
+
+    useEffect(() =>
+    {
+        const look = () => { if (window.scrollY > window.innerHeight / 2) setSettled(true); };
+        window.addEventListener("scroll", look, { passive: true });
+        return () => window.removeEventListener("scroll", look);
+    }, []);
+    return settled;
+}
+
+// 放在页脚后面、粘在屏幕底部：翻页时浮着，到了最底就落在页脚下面，不会盖住页脚的链接
+export function AnalyticsAsk()
+{
+    const saved = useChoice();
+    const settled = useSettled();
+    const asked = useOpener();
+    const trouble = useShop((shop) => shop.trouble); // 存不进去的提示也在屏幕底部，先让它说完
+    const strip = useRef<HTMLElement>(null);
+    const question = useId();
+    const t = useWords("common");
+    const open = saved !== null && (asked !== null || (saved === "ask" && settled && !trouble));
+
+    useEffect(() =>
+    {
+        if (!asked) return;
+        const buttons = [...strip.current?.querySelectorAll("button") ?? []];
+        (buttons.find((button) => button.ariaPressed === "true") ?? buttons[0])?.focus();
+    }, [asked]);
+
+    // 去了编辑器再回来，不要还开着
+    useEffect(() => () => { opener = null; }, []);
+
+    if (!open) return null;
 
     function save(value: "yes" | "no")
     {
         try { localStorage.setItem(CHOICE, value); } catch { return; }
-        setEditing(false);
-        window.dispatchEvent(new Event(CHOICE));
+        asked?.focus();
+        setOpener(null);
     }
 
+    const answer = (value: "yes" | "no", label: string) => (
+        <Button
+            variant="text"
+            size="text"
+            aria-pressed={saved === "ask" ? undefined : saved === value}
+            className="aria-pressed:font-bold aria-pressed:decoration-2"
+            onClick={() => save(value)}
+        >
+            {label}
+        </Button>
+    );
+
     return (
-        <div data-agent-hidden className="print:hidden">
-            <Button variant="text" size="text" onClick={() => setEditing(true)}>{t.analytics}</Button>
-            {(editing || saved === "ask") && (
-                <aside aria-label={t.analytics} className="fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-[740px] flex-wrap items-center justify-center gap-2 rounded-paper border border-ink bg-paper p-4 text-left text-ink shadow-lg">
-                    <p className="min-w-0 grow basis-[340px] text-[16px] leading-6 font-medium">{t.analyticsAsk}</p>
-                    <Button size="sm" variant="outline" onClick={() => save("no")}>{t.analyticsNo}</Button>
-                    <Button size="sm" onClick={() => save("yes")}>{t.analyticsYes}</Button>
-                </aside>
-            )}
-        </div>
+        <aside
+            ref={strip}
+            data-agent-hidden
+            aria-labelledby={question}
+            className="sheet sticky bottom-[max(12px,env(safe-area-inset-bottom))] z-40 mx-auto mb-3 flex w-fit max-w-[calc(100%-24px)] items-center gap-3 rounded-paper py-1.5 pr-3 pl-5 transition-opacity duration-300 max-md:gap-2 max-md:pr-2 max-md:pl-4 starting:opacity-0"
+        >
+            <p id={question} className="text-[16px] leading-[22px] font-medium text-pretty">{t.analyticsAsk}</p>
+            {answer("no", t.analyticsNo)}
+            {answer("yes", t.analyticsYes)}
+        </aside>
     );
 }
 
@@ -99,6 +165,11 @@ export function Analytics()
         if (!enabled || !known)
         {
             previous = "";
+            // 改口说不要，之前放的 Cookie 也拿走
+            if (choice() === "no")
+            {
+                for (const [, name] of document.cookie.matchAll(/(_ga\w*)=/g)) document.cookie = `${name}=; path=/; max-age=0`;
+            }
             return;
         }
         // 只传预设路径。账单号、设计编号、付款链接和表单内容都留在浏览器。
@@ -108,11 +179,10 @@ export function Analytics()
         tag("set", { page_location: url, page_title: document.title, page_referrer: referrer });
         if (!started)
         {
+            // 写在 config 里不生效，要用 set：不拿去做广告；Cookie 只放在这个网址，不跟去 bytespheres.com 的其他网站
+            tag("set", { allow_google_signals: false, allow_ad_personalization_signals: false, cookie_domain: "none" });
             tag("js", new Date());
-            tag("config", ID, {
-                send_page_view: true, allow_google_signals: false, allow_ad_personalization_signals: false,
-                cookie_domain: "none",
-            });
+            tag("config", ID, { send_page_view: true });
             started = true;
         }
         // 首屏已由 config 发送，只有站内换页需要手动发送。
