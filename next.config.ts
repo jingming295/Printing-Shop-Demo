@@ -1,5 +1,7 @@
-/** @type {import('next').NextConfig} */
-const nextConfig = {
+import type { NextConfig } from "next"
+import { SITE_URL } from "./config/site"
+
+const nextConfig: NextConfig = {
   images: {
     // 产品图是平涂的大色块，压得太狠会花
     qualities: [75, 85],
@@ -20,6 +22,16 @@ const nextConfig = {
 
   async redirects() {
     return [
+      // 用 http:// 打开正式网址的人转到 https://。隧道把原来的协议写在 x-forwarded-proto 里
+      {
+        source: "/:path*",
+        has: [
+          { type: "host", value: new URL(SITE_URL).host },
+          { type: "header", key: "x-forwarded-proto", value: "http" },
+        ],
+        destination: `${SITE_URL}/:path*`,
+        permanent: true,
+      },
       { source: "/en", destination: "/", permanent: true },
       { source: "/en/:path*", destination: "/:path*", permanent: true },
       // 旧网站的产品地址

@@ -4,7 +4,7 @@ Interactive demo of an online print shop for all of Malaysia, in English, Malay 
 
 ## Where things are
 
-- Pages: `app/[lang]/`. English has no prefix, `next.config.mjs` rewrites `/products` to `/en/products`
+- Pages: `app/[lang]/`. English has no prefix, `next.config.ts` rewrites `/products` to `/en/products`
 - Texts: `i18n/{en,ms,zh}/`, one file per page. Short words that belong to data (names, papers) sit in `constants/`
 - Products, prices, minimum orders: `constants/products.ts`. Where the shop name goes on each picture: `constants/pictures.ts`, on the ready designs of the product pages: `constants/designs.ts`
 - Browser data (name, products, designs, basket, orders): `lib/store/shop.ts`, read with `useShop`
