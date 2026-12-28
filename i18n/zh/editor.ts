@@ -1,8 +1,8 @@
 import type { Editor } from "../en/editor";
 
 export const editor: Editor = {
-    title: "在线设计海报、贴纸、名片和红包封 | ByteSphere 印刷店演示",
-    description: "打开浏览器就能设计海报、传单、贴纸、名片和红包封。可以用现成模板，也可以放自己的文件，检查好再存成 PDF。面向全马来西亚的演示网站，不用注册。",
+    title: "在线设计海报、贴纸、名片和红包封 | ByteSphere 示范印刷网店",
+    description: "打开浏览器就能设计海报、传单、贴纸、名片和红包封。可以用现成模板，也可以放自己的文件，检查好再存成 PDF。面向全马来西亚的示范网店，不用注册。",
     heading: "设计编辑器",
     loading: "正在打开编辑器…",
     noDesign: "这个浏览器里没有这份设计",
