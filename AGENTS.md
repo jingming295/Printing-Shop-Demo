@@ -10,6 +10,8 @@ Interactive demo of an online print shop for all of Malaysia, in English, Malay 
 - Browser data (name, products, designs, basket, orders): `lib/store/shop.ts`, read with `useShop`
 - Editor: what people see and press in `components/editor/`, drawing, print check, PNG and PDF in `lib/design/`. A design is data in millimetres (`lib/design/types.ts`)
 - Basket, order and bill: `components/order/`. Print files of an order: `lib/printFile.ts`
+- Seller view: `components/seller/`. The one product changed but not saved is in `desk.ts`; which order or product is open is in the address (`chosen.ts`)
+- Pictures a seller uploads: read by `lib/productPicture.ts`, kept in the same table as the customer's files but marked `use: "shop"`, so the editor doesn't list them
 - Editor templates: `constants/templates/`. Drawings: `public/art/*.svg`, listed in `constants/art.ts`
 - Money, amounts, sizes and days in three languages: `lib/measure.ts`. Print sizes and margins: `lib/print.ts`
 - Payment with Stripe, not used by the shop's own order: `app/api/create-checkout-session/route.ts`, `app/api/check-session/route.ts`, `lib/stripe.ts`

@@ -18,14 +18,10 @@ export default async function ProductsPage({ params }: PageProps<"/[lang]/produc
 
     return (
         <WordsProvider words={{ products: t }}>
-            <Shelf />
-            <section className="px-8 pt-32 pb-37.5 max-md:px-5 max-md:pt-19 max-md:pb-35">
-                <div className="mx-auto mb-11 flex max-w-[760px] flex-col items-center gap-3.5 text-center">
-                    <h2 className="text-section">{t.prices}</h2>
-                    <p className="font-medium text-balance">{t.pricesLead}</p>
-                </div>
+            <div className="pb-37.5 max-md:pb-35">
+                <Shelf />
                 <PriceList />
-            </section>
+            </div>
         </WordsProvider>
     );
 }

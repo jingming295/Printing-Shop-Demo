@@ -12,12 +12,12 @@ export const STATUS_NAMES: Record<Status, Words> = {
     delivered: { en: "Delivered", ms: "Sampai", zh: "送到了" },
 };
 
-const sample = (no: string, date: string, person: string, state: State, status: Status, items: [string, number][]): Order =>
+const sample = (no: string, date: string, person: string, state: State, status: Status, items: [product: string, packs: number, template: string][]): Order =>
 {
-    const lines = items.map(([id, packs], i) =>
+    const lines = items.map(([id, packs, template], i) =>
     {
         const { name, picture, price, per, pack, piece } = PRODUCTS.find((product) => product.id === id)!;
-        return { id: `${no}-${i}`, product: id, name, title: "", picture, price, per, pack, piece, packs, amount: cents(price * packs) };
+        return { id: `${no}-${i}`, product: id, name, title: "", picture, price, per, pack, piece, packs, amount: cents(price * packs), template };
     });
     const goods = cents(lines.reduce((sum, { amount }) => sum + amount, 0));
     return { no, date, person, state, postage: postage(state), lines, goods, total: cents(goods + postage(state)), status, sample: true };
@@ -25,6 +25,6 @@ const sample = (no: string, date: string, person: string, state: State, status: 
 
 // 店里原来就有的两张示范订单。访客自己的从 BS-0003 开始
 export const SAMPLE_ORDERS: Order[] = [
-    sample("BS-0001", "2026-12-18T02:30:00.000Z", "Kopitiam Selera", "12", "delivered", [["cards", 3]]),
-    sample("BS-0002", "2026-12-24T06:10:00.000Z", "Kopitiam Selera", "12", "printing", [["stickers", 20]]),
+    sample("BS-0001", "2026-12-18T02:30:00.000Z", "Kopitiam Selera", "12", "delivered", [["cards", 3, "seal"]]),
+    sample("BS-0002", "2026-12-24T06:10:00.000Z", "Kopitiam Selera", "12", "printing", [["stickers", 20, "kaya"]]),
 ];

@@ -53,6 +53,7 @@ export const common = {
     refuse: "No",
     memory: "This browser keeps nothing right now, maybe because the window is private. The shop works, but your changes are gone when you close it.",
     full: "Not saved: this browser has no room left. Delete a design or a picture you don't need, then try again.",
+    closeNote: "Close the note at the bottom",
     again: "Try again",
     goneTitle: "There is nothing on this page",
     goneText: "The address may have changed, or it was typed wrong.",

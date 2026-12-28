@@ -22,11 +22,6 @@ export const about: About = {
     ],
     keeps: "东西都留在\n你的浏览器里",
     keepsText: "设计、订单和改动，都存在这台设备的这个浏览器里，不会传给我们。\n换一台手机打开，就是一家全新的店。",
-    reset: "还原示范网店",
-    resetText: "产品、价钱、图片、品类和订单，都会回到你第一次打开时的样子。还原后不能撤销。",
-    resetYes: "全部还原",
-    resetNo: "保留我的改动",
-    resetDone: "好了，店回到了你第一次打开时的样子。",
     drawn: "都是为这家店画的",
     drawnText: "羊、风筝、贴纸、产品图，全是新画的。\n地图形状来自 Natural Earth。",
 };

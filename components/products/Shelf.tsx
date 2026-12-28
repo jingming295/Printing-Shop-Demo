@@ -54,7 +54,7 @@ export function Shelf()
                 {shown.map((product, i) => (
                     <ProductBlock key={product.id} product={product} withSize eager={i < 3} sizes="(max-width: 820px) 46vw, (max-width: 1640px) 34vw, 540px" />
                 ))}
-                {!shown.length && <p className="py-10 font-medium">{t.empty}</p>}
+                {!shown.length && <p className="py-10 font-medium">{kind === ALL ? t.none : t.empty}</p>}
             </section>
         </>
     );

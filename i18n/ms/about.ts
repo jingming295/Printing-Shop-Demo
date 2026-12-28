@@ -22,11 +22,6 @@ export const about: About = {
     ],
     keeps: "Semuanya kekal dalam pelayar anda",
     keepsText: "Reka bentuk, pesanan dan perubahan anda disimpan dalam pelayar ini, pada peranti ini. Tiada apa-apa dihantar kepada kami. Di telefon lain, kedai ini bermula semula.",
-    reset: "Set semula demo",
-    resetText: "Produk, harga, gambar, kategori dan pesanan akan kembali seperti kali pertama anda datang. Ini tak boleh dibatalkan.",
-    resetYes: "Set semula semua",
-    resetNo: "Kekalkan perubahan",
-    resetDone: "Siap. Kedai ini kembali seperti kali pertama anda datang.",
     drawn: "Dilukis untuk kedai ini",
     drawnText: "Kambing, wau, sticker dan gambar produk semuanya dibuat untuk demo ini. Bentuk peta daripada Natural Earth.",
 };

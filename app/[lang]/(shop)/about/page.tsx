@@ -39,10 +39,10 @@ function List({ title, items }: { title: string; items: { name: string; text: st
 
 export default async function AboutPage({ params }: PageProps<"/[lang]/about">)
 {
-    const { common, about: t } = getTexts((await params).lang as Lang);
+    const { common, about: t, reset } = getTexts((await params).lang as Lang);
 
     return (
-        <WordsProvider words={{ about: t }}>
+        <WordsProvider words={{ reset }}>
             <div className="flex flex-col items-center gap-3.5 px-8 pt-12.5 pb-11.5 text-center max-md:px-5 max-md:pt-6.5">
                 <h1 className="text-title lines-pre max-w-[900px]">{t.heading}</h1>
                 <p className="max-w-[760px] font-medium text-balance">{t.lead} <span className="block text-balance">{t.play}</span></p>

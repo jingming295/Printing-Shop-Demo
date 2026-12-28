@@ -7,7 +7,7 @@ import { postage, type State } from "@/constants/states";
 import { cents } from "@/lib/measure";
 import type { Doc } from "@/lib/design/types";
 import { clearAll, readAll, readOne, write, type Change, type Table } from "./db";
-import type { BasketLine, Design, Order, OrderLine, Status, StoredFile } from "./types";
+import { fileOf, type BasketLine, type Design, type NewFile, type Order, type OrderLine, type Status, type StoredFile } from "./types";
 
 export const NAME_LIMIT = 20;
 export const DEFAULT_NAME = "Kedai Wau";
@@ -109,12 +109,16 @@ async function read(tables: Table[])
     return Object.assign({}, ...parts) as Partial<Shop>;
 }
 
+// 浏览器整个不能存时，关掉提示以后就不再说；空间满了则每次都要说
+let told = false;
+const noKeeping = () => (told ? null : "memory");
+
 // 页面打开后读一次；别的标签页改了东西就只重读那几张表
 export function loadShop()
 {
     loading ??= read(Object.keys(READERS) as Table[])
         .then((kept) => set({ ...kept, ready: true }))
-        .catch(() => set({ ready: true, trouble: "memory" }));
+        .catch(() => set({ ready: true, trouble: noKeeping() }));
     if (!channel && typeof BroadcastChannel !== "undefined")
     {
         channel = new BroadcastChannel("printing-shop-demo");
@@ -137,9 +141,15 @@ async function save(change: Partial<Shop>, changes: Change[])
     }
     catch (error)
     {
-        set({ trouble: (error as Error | null)?.name === "QuotaExceededError" ? "full" : "memory" });
+        set({ trouble: (error as Error | null)?.name === "QuotaExceededError" ? "full" : noKeeping() });
         return false;
     }
+}
+
+export function closeTrouble()
+{
+    told ||= shop.trouble === "memory";
+    set({ trouble: null });
 }
 
 const setting = (key: string, value: unknown): Change => ({ table: "settings", put: { key, value } });
@@ -152,19 +162,38 @@ export const setName = (name: string) =>
 export const setPerson = (person: string) => save({ person }, [setting("person", person)]);
 export const setState = (state: State) => save({ state }, [setting("state", state)]);
 
+// 产品换了图或删掉以后，旧的那张没有别处用到就一起清掉。订单里的快照还要用
+function dropPicture(picture: string, products: Product[]): Change[]
+{
+    const file = fileOf(picture);
+    if (!file || [...products, ...shop.orders.flatMap(({ lines }) => lines)].some((item) => item.picture === picture)) return [];
+    memoryFiles.delete(file);
+    return [{ table: "files", remove: file }];
+}
+
+// 新上传的图跟着产品一起写进去，要么都在，要么都不在
 export function saveProduct(product: Product)
 {
-    const known = shop.products.some(({ id }) => id === product.id);
-    const products = known ? shop.products.map((item) => (item.id === product.id ? product : item)) : [...shop.products, product];
-    return save({ products }, [{ table: "products", put: known ? product : { ...product, made: Date.now() } }]);
+    const old = shop.products.find(({ id }) => id === product.id);
+    const kept = old ? product : { ...product, made: Date.now() };
+    const products = old ? shop.products.map((item) => (item.id === product.id ? kept : item)) : [...shop.products, kept];
+    const changes: Change[] = [{ table: "products", put: kept }];
+    const picture = old?.picture !== product.picture && memoryFiles.get(fileOf(product.picture) ?? "");
+    if (picture) changes.push({ table: "files", put: picture });
+    if (old) changes.push(...dropPicture(old.picture, products));
+    // 一包几件改了，购物篮里还是原来那么多件
+    const basket = shop.basket.map((line) => (old && line.product === old.id && old.per !== product.per ? { ...line, packs: Math.ceil(line.packs * old.per / product.per) } : line));
+    changes.push(...basket.filter((line) => !shop.basket.includes(line)).map((line): Change => ({ table: "basket", put: line })));
+    return save({ products, basket }, changes);
 }
 
 export function deleteProduct(id: string)
 {
-    const preset = PRODUCTS.some((product) => product.id === id);
+    const preset = PRODUCTS.some((product) => product.id === id), old = shop.products.find((product) => product.id === id);
+    const products = shop.products.filter((product) => product !== old);
     return save(
-        { products: shop.products.filter((product) => product.id !== id) },
-        [preset ? { table: "products", put: { id, gone: true } } : { table: "products", remove: id }]
+        { products },
+        [preset ? { table: "products", put: { id, gone: true } } : { table: "products", remove: id }, ...dropPicture(old?.picture ?? "", products)]
     );
 }
 
@@ -201,16 +230,23 @@ export function deleteDesign(id: string)
     );
 }
 
-export async function saveFile(file: Omit<StoredFile, "id" | "made">)
+// 存不进浏览器时，至少这次打开的页面里还用得到
+const memoryFiles = new Map<string, StoredFile>();
+
+// 先只放在这一页里。产品图要等卖家按了保存才写进浏览器
+export function holdFile(file: NewFile)
 {
     const stored: StoredFile = { ...file, id: makeId(), made: Date.now() };
     memoryFiles.set(stored.id, stored);
-    await save({}, [{ table: "files", put: stored }]);
     return stored;
 }
 
-// 存不进浏览器时，至少这次打开的页面里还用得到
-const memoryFiles = new Map<string, StoredFile>();
+export async function saveFile(file: NewFile)
+{
+    const stored = holdFile(file);
+    await save({}, [{ table: "files", put: stored }]);
+    return stored;
+}
 
 export async function readFile(id: string)
 {
@@ -219,7 +255,9 @@ export async function readFile(id: string)
     return file;
 }
 
-export const readFiles = () => readAll<StoredFile>("files").catch(() => [...memoryFiles.values()]);
+// 编辑器里“我的文件”
+export const readFiles = async () =>
+    (await readAll<StoredFile>("files").catch(() => [...memoryFiles.values()])).filter(({ use }) => use !== "shop");
 
 export function deleteFile(id: string)
 {
@@ -331,6 +369,6 @@ export async function resetShop()
     }
     catch
     {
-        set({ trouble: "memory" });
+        set({ trouble: noKeeping() });
     }
 }

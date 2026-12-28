@@ -17,7 +17,7 @@ import { useNavigate } from "@/hooks/useNavigate";
 import { useQuery } from "@/hooks/useQuery";
 import { longDate } from "@/lib/date";
 import { fill } from "@/lib/fill";
-import { link } from "@/lib/lang";
+import { COMMA, link } from "@/lib/lang";
 import { packCount, packLine, rm } from "@/lib/measure";
 import { reopen, useShop } from "@/lib/store/shop";
 import { STATUSES, type Order, type OrderLine } from "@/lib/store/types";
@@ -50,7 +50,7 @@ function Sheet({ order }: { order: Order })
     const t = useWords("bill"), { states, yourName } = useWords("common"), lang = useLang();
     const { no, lines, goods, postage, total, person, state } = order;
     const date = longDate(lang, order.date), who = person || yourName, posting = fill(t.post, states[state]);
-    const names = lines.map(({ name, title }) => [name[lang], title].filter(Boolean).join(lang === "zh" ? "，" : ", "));
+    const names = lines.map(({ name, title }) => [name[lang], title].filter(Boolean).join(COMMA[lang]));
     const told = [
         `${t.to} ${who}, ${states[state]}`,
         date,

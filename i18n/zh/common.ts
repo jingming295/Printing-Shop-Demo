@@ -55,6 +55,7 @@ export const common: Common = {
     refuse: "不要",
     memory: "这个浏览器现在不肯存东西，可能是开了无痕窗口。网店照样能用，但关掉后改动就没有了。",
     full: "没存到：浏览器的空间满了。删掉不要的设计或图片，再试一次。",
+    closeNote: "关闭下面的提示",
     again: "再试一次",
     goneTitle: "这一页没有东西",
     goneText: "可能是地址改了，或者打错了字。",

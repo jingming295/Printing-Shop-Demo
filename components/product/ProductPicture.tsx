@@ -5,6 +5,8 @@ import { ShopPicture } from "@/components/product/ShopPicture";
 import { PICTURES } from "@/constants/pictures";
 import { useStoredFile } from "@/hooks/useStoredFile";
 import { ratioOf } from "@/lib/product";
+import { fileOf } from "@/lib/store/types";
+import { cn } from "@/lib/utils";
 
 interface ProductPictureProps
 {
@@ -21,16 +23,18 @@ const inBox = (ratio: number) => ({ width: `min(100cqw, ${ratio * 100}cqh)` });
 export function ProductPicture({ picture, box, ...props }: ProductPictureProps)
 {
     if (PICTURES[picture]) return <ShopPicture id={picture} style={box ? inBox(ratioOf(picture)) : undefined} {...props} />;
-    return <StoredPicture file={picture.replace(/^file:/, "")} alt={props.alt} box={box} />;
+    return <OwnPicture file={fileOf(picture)} alt={props.alt} box={box} />;
 }
 
-export function StoredPicture({ file, alt = "", box, className }: { file: string; alt?: string; box?: boolean; className?: string })
+const TALLEST = 0.62; // 卖家自己的图最高就这么高（宽除以高），再高的缩小了站在底边上
+
+function OwnPicture({ file, alt = "", box }: { file?: string; alt?: string; box?: boolean })
 {
     const stored = useStoredFile(file);
-    const { width = 4, height = 3 } = stored ?? {};
+    const { width = 4, height = 3 } = stored ?? {}, ratio = box ? width / height : Math.max(width / height, TALLEST);
     return (
-        <span className="block w-full" style={{ aspectRatio: `${width} / ${height}`, ...box && inBox(width / height) }}>
-            {stored && <Image src={stored.url} alt={alt} width={width} height={height} unoptimized className={className ?? "block size-full object-contain"} />}
+        <span className={cn("mx-auto block", !box && "drop-shadow-[0_3px_5px_rgb(60_42_22/0.24)]")} style={{ aspectRatio: ratio, ...box ? inBox(ratio) : { width: `min(100%, ${ratio} * var(--tallest, 9999px))` } }}>
+            {stored && <Image src={stored.url} alt={alt} width={width} height={height} unoptimized className="block size-full object-contain object-bottom" />}
         </span>
     );
 }

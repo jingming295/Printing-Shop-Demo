@@ -2,7 +2,7 @@
 
 import { printRules } from "@/lib/print";
 import { saveFile } from "@/lib/store/shop";
-import type { StoredFile } from "@/lib/store/types";
+import type { NewFile, StoredFile } from "@/lib/store/types";
 import type { Doc } from "./types";
 
 export const FILE_LIMIT = 50 * 1024 * 1024;
@@ -28,12 +28,10 @@ export interface Upload
     size?: [width: number, height: number]; // PDF 一页本来多大，毫米
 }
 
-type Kept = Omit<StoredFile, "id" | "made">;
-
 const POINT = 25.4 / 72;
 const PDF_FILES = "/pdfjs/"; // scripts/pdf-files.mjs 从 pdfjs-dist 抄到 public 里的
 
-async function readPicture(file: File, type: string): Promise<Kept>
+async function readPicture(file: File, type: string): Promise<NewFile>
 {
     const url = URL.createObjectURL(file), image = new Image();
     try
@@ -54,7 +52,7 @@ async function readPicture(file: File, type: string): Promise<Kept>
 }
 
 // SVG 要写明宽和高，不然有的浏览器画不出来；里面的程序一律拿掉
-async function readSvg(file: File): Promise<Kept>
+async function readSvg(file: File): Promise<NewFile>
 {
     const root = new DOMParser().parseFromString(await file.text(), "image/svg+xml").documentElement;
     if (root.nodeName !== "svg") throw new FileTrouble("broken");
@@ -80,7 +78,7 @@ const APPLE = typeof navigator !== "undefined" && /iPhone|iPad|Mac/.test(navigat
 const MOST = APPLE ? 16_000_000 : 28_000_000; // 画布的像素上限
 
 // PDF 的每一页画成一张够细的图
-async function readPdf(file: File, doc: Doc): Promise<{ pictures: Kept[]; size: [number, number] }>
+async function readPdf(file: File, doc: Doc): Promise<{ pictures: NewFile[]; size: [number, number] }>
 {
     const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
     pdfjs.GlobalWorkerOptions.workerSrc = `${PDF_FILES}pdf.worker.min.mjs`;
@@ -91,7 +89,7 @@ async function readPdf(file: File, doc: Doc): Promise<{ pictures: Kept[]; size: 
     });
     try
     {
-        const pdf = await task.promise, pictures: Kept[] = [];
+        const pdf = await task.promise, pictures: NewFile[] = [];
         let size: [number, number] = [0, 0];
         for (let number = 1; number <= Math.min(pdf.numPages, doc.pages.length); number++)
         {
@@ -133,16 +131,20 @@ async function typeOf(file: File)
     return "";
 }
 
+// 只收图片，不存
+export async function readImage(file: File)
+{
+    if (file.size > FILE_LIMIT) throw new FileTrouble("size");
+    const type = await typeOf(file);
+    if (!type || type === "application/pdf") throw new FileTrouble("type");
+    return type === "image/svg+xml" ? readSvg(file) : readPicture(file, type);
+}
+
 // 读一个文件，存进浏览器
 export async function readUpload(file: File, doc: Doc): Promise<Upload>
 {
     if (file.size > FILE_LIMIT) throw new FileTrouble("size");
-    const type = await typeOf(file);
-    if (!type) throw new FileTrouble("type");
-    if (type === "application/pdf")
-    {
-        const { pictures, size } = await readPdf(file, doc);
-        return { pictures: await Promise.all(pictures.map(saveFile)), size };
-    }
-    return { pictures: [await saveFile(type === "image/svg+xml" ? await readSvg(file) : await readPicture(file, type))] };
+    if (await typeOf(file) !== "application/pdf") return { pictures: [await saveFile(await readImage(file))] };
+    const { pictures, size } = await readPdf(file, doc);
+    return { pictures: await Promise.all(pictures.map(saveFile)), size };
 }

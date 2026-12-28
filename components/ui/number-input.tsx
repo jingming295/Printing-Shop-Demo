@@ -4,10 +4,11 @@ import * as React from "react"
 import * as NumberInputPrimitive from "@ui-sdk/react/number-input"
 import { cn } from "@/lib/utils"
 
-/** A number in a grey field, with a short prefix like X or RM. Drag the prefix to change the number. */
+/** A number in a grey field, with a short prefix like X or RM and a unit behind it. Drag the prefix to change the number. */
 function NumberInput({
   className,
   prefix,
+  suffix,
   "aria-label": label,
   "aria-invalid": invalid,
   ...props
@@ -17,6 +18,7 @@ function NumberInput({
 > & {
   "aria-label": string
   prefix?: React.ReactNode
+  suffix?: React.ReactNode
 }) {
   return (
     <NumberInputPrimitive.NumberInput
@@ -37,6 +39,14 @@ function NumberInput({
           aria-invalid={invalid}
           className="figures h-full w-full min-w-0 border-0 bg-transparent px-2.5 font-semibold outline-none"
         />
+        {suffix && (
+          <span
+            aria-hidden="true"
+            className="flex-none pr-3 text-[14px] text-work-soft"
+          >
+            {suffix}
+          </span>
+        )}
       </NumberInputPrimitive.NumberInputGroup>
     </NumberInputPrimitive.NumberInput>
   )

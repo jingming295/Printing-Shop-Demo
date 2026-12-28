@@ -10,6 +10,7 @@ export const products = {
     product: "Product",
     from: "From",
     empty: "Nothing in this category yet.",
+    none: "Every product is hidden right now. Show them again in the seller view.",
 };
 
 export type Products = typeof products;

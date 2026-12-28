@@ -109,6 +109,8 @@
 
   /* 产品自己那一页的大图，也探出上边 */
   .product-hero {
+    --tallest: 600px; /* 卖家自己的图最高到这里 */
+
     display: grid;
     justify-items: center;
     padding: 0 16px 20px;
@@ -239,6 +241,7 @@
     --u: min(100vw / 1440, max(1px, (100vh - 108px) / 712));
 
     display: grid;
+    grid-template-columns: minmax(0, 1fr); /* 产品多了就一起变窄，不会撑出窗口 */
     min-height: calc(704 * var(--u));
     padding-bottom: 8px;
   }
@@ -273,12 +276,15 @@
     align-self: end;
     display: flex;
     align-items: flex-end;
+    justify-content: flex-end;
     gap: 8px;
     padding: 0 32px;
   }
 
+  /* 只剩几个产品时，色块最多宽一半，靠右排 */
   .opening-row .block-link {
     flex: var(--home-block) 1 0;
+    max-width: calc(var(--home-block) * 1.5 * 100vw / 1440);
   }
 
   .opening-row .block-picture {
@@ -320,6 +326,7 @@
       order: var(--row);
       flex: none;
       width: calc((100% - 24.2px) * var(--shelf));
+      max-width: none;
     }
 
     .opening-row .block-picture {

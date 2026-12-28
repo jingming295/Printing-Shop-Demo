@@ -12,4 +12,5 @@ export const products: Products = {
     product: "产品",
     from: "最少",
     empty: "这个品类还没有产品。",
+    none: "所有产品都下架了，到卖家模式可以再上架。",
 };

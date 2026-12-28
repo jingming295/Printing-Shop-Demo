@@ -56,7 +56,7 @@ export const items: Items = {
     cards: {
         title: "Kad nama dengan reka bentuk sendiri | Kedai cetak demo ByteSphere",
         description: "Kad nama 90 × 54 mm atas kad art 260 gsm, #. Pilih reka bentuk, tukar tulisan dalam pelayar dan simpan PDF. Kedai demo untuk seluruh Malaysia, tiada bayaran.",
-        about: "Depan dan belakang atas kad tebal 260 gsm, sekotak 100 keping. Mula dengan reka bentuk siap dan tukar tulisannya.",
+        about: "Depan dan belakang atas kad tebal 260 gsm. Mula dengan reka bentuk siap dan tukar tulisannya.",
         ask: "Boleh depan dan belakang berbeza?",
         answer: "Boleh. Editor ada muka depan dan belakang. Biarkan belakang kosong kalau tak perlu.",
     },
@@ -77,7 +77,7 @@ export const items: Items = {
     a4: {
         title: "Risalah A4 dengan reka bentuk sendiri | Kedai cetak demo ByteSphere",
         description: "Risalah (flyer) A4 atas kertas art 128 gsm, #. Pilih reka bentuk, masukkan tawaran dan foto anda, dan simpan PDF. Kedai demo untuk seluruh Malaysia, tiada bayaran.",
-        about: "Untuk pembukaan, jualan atau pasar hujung minggu. Kertas art 128 gsm, bermula 500 helai, cukup untuk satu taman.",
+        about: "Untuk pembukaan, jualan atau pasar hujung minggu. Kertas art 128 gsm, cukup untuk satu taman.",
         ask: "Boleh cetak dua muka?",
         answer: "Boleh. Editor ada muka depan dan belakang, dan harga contohnya sama.",
     },

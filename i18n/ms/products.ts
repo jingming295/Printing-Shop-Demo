@@ -12,4 +12,5 @@ export const products: Products = {
     product: "Produk",
     from: "Dari",
     empty: "Belum ada apa-apa dalam kategori ini.",
+    none: "Semua produk disembunyikan sekarang. Paparkan semula di paparan penjual.",
 };

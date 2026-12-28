@@ -20,11 +20,6 @@ export const about = {
     ],
     keeps: "It all stays in your browser",
     keepsText: "Your designs, orders and changes are kept in this browser, on this device. They are never sent to us. On another phone, the shop starts fresh.",
-    reset: "Reset the demo",
-    resetText: "Products, prices, pictures, categories and orders go back to how they were on your first visit. This can't be undone.",
-    resetYes: "Reset everything",
-    resetNo: "Keep my changes",
-    resetDone: "Done. The shop is back to how you first found it.",
     drawn: "Drawn for this shop",
     drawnText: "The goats, kites, stickers and product pictures were all made for this demo. The map shapes come from Natural Earth.",
 };

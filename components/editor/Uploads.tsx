@@ -1,7 +1,8 @@
 "use client";
 
 import { createContext, useContext, useMemo, useRef, useState } from "react";
-import { createFileInputController, FileInput, FileInputDropzone } from "@/components/ui/file-input";
+import { DropCover } from "@/components/DropCover";
+import { createFileInputController, FileInput } from "@/components/ui/file-input";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/Icon";
 import { useWords } from "@/components/WordsProvider";
@@ -109,9 +110,7 @@ export function Uploads({ children }: { children: React.ReactNode })
                 onReject={([{ reasons }]) => setTrouble(reasons.includes("file-too-large") ? "size" : "type")}
             >
                 {children}
-                <FileInputDropzone target="document" pasteTarget="document" className="pointer-events-none fixed inset-3 z-40 grid place-items-center border-2 border-work-blue bg-white/80 text-[18px] font-bold not-data-dragging:hidden">
-                    <span className="flex items-center gap-3"><Icon name="upload" size={26} />{t.drop}</span>
-                </FileInputDropzone>
+                <DropCover text={t.drop} />
             </FileInput>
             {(busy > 0 || trouble) && (
                 <div className="pointer-events-none fixed inset-x-3 top-18 z-30 flex justify-center desk:top-auto desk:bottom-18">

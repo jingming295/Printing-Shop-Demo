@@ -24,16 +24,17 @@ export function Sign({ className }: { className?: string })
     );
 }
 
-export function Brand({ label, className }: { label: string; className?: string })
+export function Brand({ label, className, onClick }: { label: string; className?: string; onClick?: React.ComponentProps<typeof PageLink>["onClick"] })
 {
     return (
         <PageLink
             href="/"
             aria-label={label}
+            onClick={onClick}
             className={cn("flex min-h-11 items-center gap-2.5 text-[24px] leading-[30px] font-black tracking-[-0.02em] text-ink no-underline", className)}
         >
             <Mark />
-            ByteSphere
+            <span>ByteSphere</span>
         </PageLink>
     );
 }

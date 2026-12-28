@@ -9,7 +9,7 @@ import { resetShop } from "@/lib/store/shop";
 // 还原示范店：先问一次，再清空这个浏览器里的资料
 export function Reset()
 {
-    const t = useWords("about");
+    const t = useWords("reset");
     const [step, setStep] = useState<"calm" | "asking" | "done">("calm");
     const first = useRef<HTMLButtonElement>(null);
 
@@ -17,9 +17,9 @@ export function Reset()
     {
         return (
             <div>
-                <p className="mt-5.5 font-bold text-pretty" role="alert">{t.resetText}</p>
+                <p className="mt-5.5 font-bold text-pretty" role="alert">{t.text}</p>
                 <div className="mt-4 flex flex-wrap gap-3 max-md:justify-center">
-                    <Button data-agent-confirm={t.resetText} onClick={() => resetShop().then(() => setStep("done"))}>{t.resetYes}</Button>
+                    <Button data-agent-confirm={t.text} onClick={() => resetShop().then(() => setStep("done"))}>{t.yes}</Button>
                     <Button
                         autoFocus
                         variant="outline"
@@ -29,7 +29,7 @@ export function Reset()
                             requestAnimationFrame(() => first.current?.focus());
                         }}
                     >
-                        {t.resetNo}
+                        {t.no}
                     </Button>
                 </div>
             </div>
@@ -38,7 +38,7 @@ export function Reset()
 
     if (step === "done")
     {
-        return <p ref={(node) => { node?.focus(); }} tabIndex={-1} role="status" className="mt-5.5 font-bold outline-none">{t.resetDone}</p>;
+        return <p ref={(node) => { node?.focus(); }} tabIndex={-1} role="status" className="mt-5.5 font-bold outline-none">{t.done}</p>;
     }
 
     return (

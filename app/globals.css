@@ -110,6 +110,16 @@
     background: #868581;
   }
 
+  /* 卖家模式右边一栏贴着窗口边，不用先给滚动条留位置 */
+  html:has([data-seller]) {
+    background: #fff;
+    scrollbar-gutter: auto;
+  }
+
+  html:has([data-seller]):has([data-backdrop][data-open]) {
+    background: #8c8c8c;
+  }
+
   /* 编辑器占满整个窗口，页面本身不滚动 */
   html:has([data-full-window]) {
     overflow: hidden;
@@ -156,6 +166,13 @@
   .work :focus-visible {
     outline: 2px solid var(--color-work-blue);
     outline-offset: 2px;
+  }
+
+  /* 字小过 16px，iPhone 一点输入框就把整页放大 */
+  @media (pointer: coarse) {
+    .work :is(input, textarea) {
+      font-size: 16px !important;
+    }
   }
 }
 

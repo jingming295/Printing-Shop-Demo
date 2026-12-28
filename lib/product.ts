@@ -38,6 +38,12 @@ export const isTall = (picture: string) => picture === "standee";
 export const byRow = (a: Product, b: Product) =>
     (ROW[a.picture] ?? (PICTURES[a.picture] ? 0 : 4)) - (ROW[b.picture] ?? (PICTURES[b.picture] ? 0 : 4));
 
+// 首页大屏上排成一行时，从矮到高，高的站在最右边才不会碰到标题。卖家自己的图排在中间
+const HOME = PRODUCTS.map(({ picture }) => picture);
+const homeAt = ({ picture }: Product) => (HOME.includes(picture) ? HOME.indexOf(picture) : 3.5);
+
+export const byHeight = (a: Product, b: Product) => homeAt(a) - homeAt(b);
+
 // 色块的宽窄，交给 app/shop.css 里的排法用
 export function blockStyle(picture: string): React.CSSProperties
 {

@@ -55,6 +55,7 @@ export const common: Common = {
     refuse: "Tidak",
     memory: "Pelayar ini tak menyimpan apa-apa sekarang, mungkin kerana tetingkap peribadi. Kedai ini berfungsi, tetapi perubahan anda hilang bila ditutup.",
     full: "Tak dapat disimpan: ruang pelayar ini sudah penuh. Padam reka bentuk atau gambar yang tak perlu, kemudian cuba lagi.",
+    closeNote: "Tutup nota di bawah",
     again: "Cuba lagi",
     goneTitle: "Tiada apa-apa di halaman ini",
     goneText: "Mungkin alamatnya sudah bertukar, atau tersalah taip.",

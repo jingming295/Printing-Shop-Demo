@@ -5,6 +5,7 @@ import { PageLink } from "@/components/PageLink";
 import { ShopNameInput } from "@/components/site/ShopNameInput";
 import { buttonVariants } from "@/components/ui/button";
 import { useWords } from "@/components/WordsProvider";
+import { byHeight } from "@/lib/product";
 import { useShop } from "@/lib/store/shop";
 import { cn } from "@/lib/utils";
 
@@ -14,7 +15,7 @@ export function Opening()
     const t = useWords("home");
     const { products: label } = useWords("common");
     // 再多就太挤了，其余的在产品页
-    const products = useShop((shop) => shop.products).filter(({ shown }) => shown).slice(0, 9);
+    const products = useShop((shop) => shop.products).filter(({ shown }) => shown).slice(0, 9).sort(byHeight);
 
     return (
         <section className="opening">

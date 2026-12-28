@@ -7,5 +7,7 @@ import { home } from "./home";
 import { payment } from "./payment";
 import { items, product } from "./product";
 import { products } from "./products";
+import { reset } from "./reset";
+import { seller } from "./seller";
 
-export const zh = { common, home, products, product, items, about, payment, editor, basket, bill };
+export const zh = { common, home, products, product, items, about, payment, editor, basket, bill, seller, reset };

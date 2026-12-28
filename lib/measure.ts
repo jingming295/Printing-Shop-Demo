@@ -29,13 +29,11 @@ export function rm(value: number, cents = false)
 // 钱一律四舍五入到分，避免 0.1 + 0.2
 export const cents = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
 
+// 一件叫什么：sheets / helai / 张
+export const pieceName = (lang: Lang, piece: Piece, n: number) => (lang === "zh" ? ZH[piece] : lang === "ms" ? MS[piece] : `${EN[piece]}${n === 1 ? "" : "s"}`);
+
 // 10 sheets / 10 helai / 10 张
-export function pieces(lang: Lang, piece: Piece, n: number)
-{
-    if (lang === "zh") return `${num(n)}\u00a0${ZH[piece]}`;
-    if (lang === "ms") return `${num(n)} ${MS[piece]}`;
-    return `${num(n)} ${EN[piece]}${n === 1 ? "" : "s"}`;
-}
+export const pieces = (lang: Lang, piece: Piece, n: number) => `${num(n)}${lang === "zh" ? "\u00a0" : " "}${pieceName(lang, piece, n)}`;
 
 // 产品色块上的一行：RM 45 for 10 sheets / RM 35 for 200 / RM 85 each
 export function priceLine(lang: Lang, sold: Sold, packs: number)

@@ -26,6 +26,7 @@ export interface Product extends Sold
     paper: Words;
     days: [number, number]; // 几个工作日做好
     shown: boolean; // 上架
+    made?: number; // 卖家加的才有，照先后排
 }
 
 export const CATEGORIES: Category[] = [

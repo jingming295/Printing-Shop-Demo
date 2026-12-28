@@ -26,8 +26,14 @@ export interface StoredFile
     data: Blob;
     width?: number;
     height?: number;
+    use?: "shop"; // 卖家给产品换的图，编辑器的“我的文件”里不列出来
     made: number;
 }
+
+export type NewFile = Omit<StoredFile, "id" | "made">;
+
+// 卖家自己上传的产品图写成 file:<id>
+export const fileOf = (picture: string) => (picture.startsWith("file:") ? picture.slice(5) : undefined);
 
 export interface BasketLine
 {
@@ -51,6 +57,7 @@ export interface OrderLine extends Sold
     amount: number;
     doc?: Doc;
     preview?: string;
+    template?: string; // 示范订单没有存设计，要看的时候照这个模板做一份
 }
 
 export interface Order

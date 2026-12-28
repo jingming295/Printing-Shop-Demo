@@ -57,7 +57,7 @@ export const items = {
     cards: {
         title: "Business cards with your own design | ByteSphere demo print shop",
         description: "Business cards, 90 × 54 mm on 260 gsm art card, #. Pick a design, change the words in the browser and keep the PDF. Demo shop for all of Malaysia, nothing is charged.",
-        about: "Front and back on thick 260 gsm card, in boxes of 100. Start from a ready design and change the words.",
+        about: "Front and back on thick 260 gsm card. Start from a ready design and change the words.",
         ask: "Can the two sides be different?",
         answer: "Yes. The editor has a front and a back. Leave the back empty if you don't need it.",
     },
@@ -78,7 +78,7 @@ export const items = {
     a4: {
         title: "A4 flyers with your own design | ByteSphere demo print shop",
         description: "A4 flyers on 128 gsm art paper, #. Pick a design, put in your offer and your photo, and keep the PDF. Demo shop for all of Malaysia, nothing is charged.",
-        about: "For the opening, the sale or the Sunday market. 128 gsm art paper, from 500, so the whole neighbourhood gets one.",
+        about: "For the opening, the sale or the Sunday market. 128 gsm art paper, enough for the whole neighbourhood.",
         ask: "Can I print on both sides?",
         answer: "Yes. The editor has a front and a back, and the sample price is the same.",
     },
