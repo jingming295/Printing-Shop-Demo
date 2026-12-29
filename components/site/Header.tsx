@@ -22,6 +22,7 @@ export function Header()
 
     const links = [
         { href: "/products", label: t.products, here: segments[0] === "products" },
+        { href: "/templates", label: t.templates, here: segments[0] === "templates" },
         { href: "/editor", label: t.editor, here: false },
         { href: "/#how", label: t.how, here: false },
         { href: "/#delivery", label: t.delivery, here: false },
@@ -56,9 +57,9 @@ export function Header()
             >
                 {t.demo}
             </PageLink>
-            <header className="flex min-h-16 items-center gap-x-7 px-8 pb-2 max-md:px-5 max-xs:gap-x-3.5">
+            <header className="flex min-h-16 items-center gap-x-7 px-8 pb-2 lg:max-desk:gap-x-3 lg:max-desk:px-5 max-md:px-5 max-xs:gap-x-3.5">
                 <Brand label={t.home} className="max-xs:text-[22px]" />
-                <nav aria-label="ByteSphere" className="flex flex-1 flex-wrap gap-x-6.5 max-lg:hidden">
+                <nav aria-label="ByteSphere" className="flex flex-1 flex-wrap gap-x-6.5 lg:max-desk:gap-x-3 max-lg:hidden">
                     {links.map(({ href, label, here }) => (
                         <PageLink
                             key={href}

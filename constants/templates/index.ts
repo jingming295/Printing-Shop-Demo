@@ -1,6 +1,6 @@
 import type { Product } from "@/constants/products";
 import type { Words } from "@/lib/lang";
-import { designSize, hasBack, printRules } from "@/lib/print";
+import { designSize, fitsTemplate, hasBack, printRules } from "@/lib/print";
 import { scaleItem } from "@/lib/design/make";
 import type { Doc } from "@/lib/design/types";
 import { ANY } from "./any";
@@ -37,8 +37,7 @@ const ALL: Template[] = [...POSTERS, ...CARDS, ...STICKERS, ...PACKETS, ...RAYA_
 // 卖家改过尺寸的产品，长宽比差太多就改用万能的那几个
 export function templatesFor(product: Sized)
 {
-    const { width, height } = designSize(product);
-    const own = ALL.filter(({ for: ids, base }) => ids?.includes(product.id) && base && Math.abs(base[0] / base[1] / (width / height) - 1) < 0.03);
+    const own = ALL.filter(({ for: ids, base }) => ids?.includes(product.id) && fitsTemplate(product, base));
     if (!own.length) return ANY;
     const first = Math.max(0, own.findIndex(({ id }) => id === FIRST[product.id]));
     return [...own.slice(first), ...own.slice(0, first)];

@@ -10,6 +10,7 @@ export const common: Common = {
     analyticsYes: "Boleh",
     skip: "Terus ke kandungan",
     language: "Bahasa",
+    templates: "Templat",
     products: "Produk",
     editor: "Editor",
     how: "Cara guna",

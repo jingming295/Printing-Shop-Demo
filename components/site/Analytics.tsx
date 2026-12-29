@@ -12,7 +12,7 @@ import { useShop } from "@/lib/store/shop";
 const ID = "G-ZN2YGBE9T8";
 const DISABLE = `ga-disable-${ID}` as const;
 const CHOICE = "shop-analytics";
-const pages = new Set(["/", "/about", "/products", "/products/mine", "/basket", "/bill", "/editor", "/seller", "/seller/products",
+const pages = new Set(["/", "/about", "/products", "/templates", "/products/mine", "/basket", "/bill", "/editor", "/seller", "/seller/products",
     ...PRODUCTS.map(({ slug }) => `/products/${slug}`)]);
 
 type Choice = "yes" | "no" | "ask" | null;

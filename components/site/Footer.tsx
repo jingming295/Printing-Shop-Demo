@@ -10,6 +10,7 @@ export function Footer({ t }: { t: Texts["common"] })
 {
     const links = [
         { href: "/products", label: t.products },
+        { href: "/templates", label: t.templates },
         { href: "/editor", label: t.editor },
         { href: "/#how", label: t.how },
         { href: "/#delivery", label: t.delivery },

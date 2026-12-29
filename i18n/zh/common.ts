@@ -10,6 +10,7 @@ export const common: Common = {
     analyticsYes: "可以",
     skip: "跳到内容",
     language: "语言",
+    templates: "模板中心",
     products: "产品",
     editor: "编辑器",
     how: "怎么用",

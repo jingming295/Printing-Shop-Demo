@@ -19,7 +19,7 @@ import { useQuery } from "@/hooks/useQuery";
 import type { Design, Flat } from "@/lib/designs";
 import { fill } from "@/lib/fill";
 import { cents, millimetres, num, packLine, pieces, priceLine, rm, workDays } from "@/lib/measure";
-import { designSize, fullPhoto, printRules, stepOf } from "@/lib/print";
+import { designSize, fitsTemplate, fullPhoto, printRules, stepOf } from "@/lib/print";
 import { ratioOf, sizeText, TONE_CLASS } from "@/lib/product";
 import { useShop } from "@/lib/store/shop";
 import { cn } from "@/lib/utils";
@@ -98,15 +98,6 @@ interface ProductViewProps
     flat?: Flat;
 }
 
-// 卖家改了尺寸，长宽比不一样了，印好的那几张图就不能用
-function stillFits(product: Product)
-{
-    const preset = PRODUCTS.find(({ id }) => id === product.id);
-    if (!preset) return false;
-    const [now, then] = [designSize(product), designSize(preset)];
-    return Math.abs(now.width / now.height / (then.width / then.height) - 1) < 0.03;
-}
-
 export function ProductView({ id, about, ask, answer, designs = [], flat }: ProductViewProps)
 {
     const t = useWords("product");
@@ -121,7 +112,7 @@ export function ProductView({ id, about, ask, answer, designs = [], flat }: Prod
     if (!product) return loaded ? <Missing title={t.deleted} text={t.deletedText} /> : <div className="min-h-[70vh]" />;
 
     const name = product.name[lang];
-    const usable = stillFits(product) ? designs : [];
+    const usable = designs.filter(({ base }) => fitsTemplate(product, base));
     // 卖家换了产品图，就先看到他的图，挑了设计才换过来
     const own = PRODUCTS.find((item) => item.id === product.id)?.picture !== product.picture;
     const found = usable.findIndex((item) => item.id === (picked ?? `goat-${goat}`)), at = found < 0 && !own ? 0 : found;
@@ -204,7 +195,7 @@ export function ProductView({ id, about, ask, answer, designs = [], flat }: Prod
                 </div>
                 <div className="mx-auto grid max-w-[1180px] grid-cols-[minmax(0,1fr)_340px_minmax(0,1fr)] items-center gap-14 max-md:grid-cols-1 max-md:gap-7.5">
                     <div className="flex flex-col gap-11 text-right max-md:gap-5.5 max-md:text-left">{guide(0)}{guide(1)}</div>
-                    <div className="max-md:order-first"><CutDrawing product={product} flat={stillFits(product) ? flat : undefined} /></div>
+                    <div className="max-md:order-first"><CutDrawing product={product} flat={fitsTemplate(product, designs[0]?.base) ? flat : undefined} /></div>
                     <div className="flex flex-col gap-11 max-md:gap-5.5">{guide(2)}{guide(3)}</div>
                 </div>
             </section>

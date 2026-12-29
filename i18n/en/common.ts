@@ -8,6 +8,7 @@ export const common = {
     analyticsYes: "Yes",
     skip: "Skip to the content",
     language: "Language",
+    templates: "Templates",
     products: "Products",
     editor: "Editor",
     how: "How it works",

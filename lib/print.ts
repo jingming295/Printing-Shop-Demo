@@ -8,6 +8,13 @@ const STICKER = { width: 60, height: 60 };
 export const designSize = ({ piece, width, height }: Pick<Product, "piece" | "width" | "height">) =>
     piece === "sheet" ? STICKER : { width, height };
 
+// 产品页、模板中心和编辑器使用同一个比例容差。
+export function fitsTemplate(product: Pick<Product, "piece" | "width" | "height">, base: [number, number] | undefined)
+{
+    const { width, height } = designSize(product);
+    return !!base && Math.abs(base[0] / base[1] / (width / height) - 1) < 0.03;
+}
+
 // 易拉架最下面这一截卷在底座里
 export const FOOT = 100;
 

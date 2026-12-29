@@ -6,6 +6,6 @@ import { productPath } from "@/lib/product";
 
 export default function sitemap(): MetadataRoute.Sitemap
 {
-    const paths = ["/", "/products", ...PRODUCTS.map(productPath), "/editor", "/about"];
+    const paths = ["/", "/products", "/templates", ...PRODUCTS.map(productPath), "/editor", "/about"];
     return paths.flatMap((path) => LANGS.map((lang) => ({ url: fullUrl(lang, path), alternates: { languages: languageUrls(path) } })));
 }

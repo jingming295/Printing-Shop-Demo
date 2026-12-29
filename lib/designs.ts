@@ -14,6 +14,7 @@ export interface Design
     id: string; // 模板 id，带去编辑器
     name: string;
     note: string;
+    base?: [number, number];
     src: StaticImageData;
     names: NameSpot[];
 }
@@ -51,15 +52,15 @@ export function designsOf(product: Product, lang: Lang, { common, product: t }: 
     const shot = SHOTS[product.id], templates = templatesFor(product);
     if (!shot)
     {
-        const designs = templates.map(({ id }) =>
+        const designs = templates.map(({ id, base }) =>
         {
             const { src, names } = PICTURES[id], goat = id.replace("goat-", "") as Goat;
-            return { id, name: common.goats[goat], note: t.inks[goat], src, names };
+            return { id, base, name: common.goats[goat], note: t.inks[goat], src, names };
         });
         return { designs };
     }
 
     const docs = templates.map(({ id }) => makeDoc(product, id, "")), [first] = docs;
-    const designs = templates.map(({ id, name }, i) => ({ id, name: name[lang], note: t.change, src: shot.pictures[id], names: namesIn(docs[i], shot.width / docs[i].width, shot.left, shot.top) }));
+    const designs = templates.map(({ id, name, base }, i) => ({ id, base, name: name[lang], note: t.change, src: shot.pictures[id], names: namesIn(docs[i], shot.width / docs[i].width, shot.left, shot.top) }));
     return { designs, flat: { src: shot.flat, width: first.width, height: first.height, cut: first.cut, dark: shot.dark, drawing: shot.drawing, names: namesIn(first, 10) } };
 }
