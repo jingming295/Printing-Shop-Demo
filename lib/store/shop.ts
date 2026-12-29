@@ -121,10 +121,20 @@ export function loadShop()
         .catch(() => set({ ready: true, trouble: noKeeping() }));
     if (!channel && typeof BroadcastChannel !== "undefined")
     {
-        channel = new BroadcastChannel("printing-shop-demo");
-        channel.onmessage = ({ data }: MessageEvent<Table[]>) => { read(data).then(set, () => {}); };
+        try
+        {
+            channel = new BroadcastChannel("printing-shop-demo");
+            channel.onmessage = ({ data }: MessageEvent<Table[]>) => { read(data).then(set, () => {}); };
+        } catch { channel = null; }
     }
     return loading;
+}
+
+// 通知失败不影响已经完成的本地保存。
+function notifyTabs(tables: string[])
+{
+    try { channel?.postMessage(tables); }
+    catch { channel = null; }
 }
 
 // 先改画面，再写进浏览器。写不进去时画面照样能用，只提醒一声
@@ -135,7 +145,7 @@ async function save(change: Partial<Shop>, changes: Change[])
     {
         await loading;
         await write(changes);
-        channel?.postMessage([...new Set(changes.map(({ table }) => table))]);
+        notifyTabs([...new Set(changes.map(({ table }) => table))]);
         if (shop.trouble === "full") set({ trouble: null });
         return true;
     }
@@ -365,7 +375,7 @@ export async function resetShop()
     try
     {
         await clearAll();
-        channel?.postMessage(Object.keys(READERS));
+        notifyTabs(Object.keys(READERS));
     }
     catch
     {

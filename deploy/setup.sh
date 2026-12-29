@@ -67,10 +67,9 @@ then
 fi
 
 id printingdemo > /dev/null 2>&1 || useradd --system --create-home --home-dir /srv/printingdemo --shell /usr/sbin/nologin printingdemo
-# 与轮询共用锁。首次创建时也要让更新用户可写。
-exec 9>>/srv/printingdemo/lock
+# 锁定管理员创建的服务目录本身，避免跟随目录里的可替换链接。
+exec 9</srv/printingdemo
 flock -w 1200 9
-chown printingdemo:printingdemo /srv/printingdemo/lock
 install -m 755 "$here/update.sh" /srv/printingdemo/update.sh
 install -m 644 "$here"/printingdemo*.service "$here"/printingdemo*.timer /etc/systemd/system/
 install -d -m 700 /etc/printingdemo
@@ -79,17 +78,26 @@ systemctl enable -q printingdemo.service printingdemo-tunnel.service
 systemctl restart printingdemo.service
 exec 9>&-
 systemctl enable -q --now printingdemo-update.timer
-systemctl start --no-block printingdemo-update.service
-systemctl restart printingdemo-tunnel.service
+# 让构建和隧道并行启动，等待 oneshot 的最终结果，沿用服务自身的超时。
+systemctl restart --no-block printingdemo-tunnel.service
+systemctl start printingdemo-update.service || {
+    echo "Update failed. Check journalctl -u printingdemo-update" >&2
+    exit 1
+}
+systemctl start printingdemo-tunnel.service
 systemctl is-active --quiet printingdemo-tunnel.service
-echo "Tunnel connected. Waiting for the homepage."
-for _ in $(seq 1 240); do
-    if code=$(curl -s --max-time 2 -o /dev/null -w "%{http_code}" http://127.0.0.1:3004/) && [ "$code" = 200 ]; then
-        systemctl is-active --quiet printingdemo-tunnel.service
-        echo "Homepage ready"
-        exit 0
-    fi
-    sleep 3
-done
-echo "Homepage unavailable. Check journalctl -u printingdemo-update" >&2
-exit 1
+echo "Tunnel connected"
+exec 9</srv/printingdemo
+flock -w 1200 9
+cd /srv/printingdemo
+[ ! -e pending ] && [ ! -e recovery ] || { echo "Release not confirmed" >&2; exit 1; }
+release=$(readlink current)
+pid=$(systemctl show printingdemo.service -p MainPID --value)
+[ "$pid" = "$(cat pid)" ] && [ "$(readlink "/proc/$pid/cwd")" = "$PWD/$release" ] || exit 1
+if [ -f current/public/release.txt ]; then
+    marker=$(curl -fsS --max-time 5 http://127.0.0.1:3004/release.txt)
+    [ "$marker" = "${release#releases/}" ] || exit 1
+fi
+code=$(curl -sS --max-time 5 -o /dev/null -w "%{http_code}" http://127.0.0.1:3004/)
+[ "$code" = 200 ] || { echo "Homepage unavailable" >&2; exit 1; }
+echo "Homepage ready"

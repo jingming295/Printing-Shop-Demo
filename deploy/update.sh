@@ -11,8 +11,8 @@ pages=(/ /zh/products /ms/products/business-cards /editor /seller)
 
 mkdir -p "$home/releases"
 cd "$home"
-exec 9>lock
-flock -n 9 || exit 0
+exec 9<.
+flock -n 9 || { echo "Deployment busy" >&2; exit 1; }
 
 # 只停止仍在指定版本目录中运行的网站进程。
 running()
@@ -104,7 +104,13 @@ rollback()
     done
     if occupied "$candidate"; then return 1; fi
     if [ "$prior" != - ]; then
-        ready "$port" "$prior" || return 1
+        if ! ready "$port" "$prior"; then
+            # 旧版也已停机时保留现场，允许不同的修复提交接手。身份不明时不动。
+            if occupied "$prior" || occupied "$candidate" || listening; then return 1; fi
+            echo "Prior release offline, waiting for a repair revision" >&2
+            mv -T pending recovery || return 1
+            return 0
+        fi
     elif listening; then
         return 1
     fi
@@ -116,43 +122,77 @@ if [ -f pending ]; then
     rollback || { echo "Recovery failed, keeping both releases" >&2; exit 1; }
 fi
 
-new=$(git ls-remote "$source" "refs/heads/$branch" | cut -f1)
-[[ "$new" =~ ^[a-f0-9]{40}$ ]] || { echo "Missing revision"; exit 1; }
+# 查询失败时尚不知道远端提交，单独计数，不能阻塞已知坏版本之后的新提交。
+check_retry()
+{
+    revision= phase= attempts=0 until_time=0
+    if [ -s "$1" ]; then
+        read -r revision phase attempts until_time < "$1"
+        if [ "$revision" = "$2" ] && (( $(date +%s) < until_time )); then
+            echo "Postponing $2 after $attempts failures in $phase until $until_time" >&2
+            exit 1
+        fi
+    fi
+}
+
+record_retry()
+{
+    local file=$1 key=$2 stage=$3 count=1 delay=0
+    if [ "$revision" = "$key" ] && [ "$phase" = "$stage" ]; then
+        count=$((attempts + 1))
+        if (( count > 6 )); then count=6; fi
+        delay=$((60 << (count - 1)))
+    fi
+    echo "Update $key failed in $stage, retry on next poll after ${delay}s" >&2
+    if ! echo "$key $stage $count $(($(date +%s) + delay))" > "$file.new" || ! mv -T "$file.new" "$file"; then
+        echo "Cannot save retry state for $stage" >&2
+    fi
+}
+
+check_retry lookup-retry remote
+if ! new=$(git ls-remote "$source" "refs/heads/$branch" | cut -f1) || [[ ! "$new" =~ ^[a-f0-9]{40}$ ]]; then
+    record_retry lookup-retry remote lookup
+    exit 1
+fi
+rm -f lookup-retry
 next=releases/$new
 old=$(readlink current || true)
+if [ -s recovery ]; then
+    read -r prior candidate < recovery
+    if [ "$next" = "$candidate" ]; then
+        echo "Keeping failed release for diagnosis, waiting for a new revision" >&2
+        exit 1
+    fi
+fi
 if [ -n "$old" ] && [ ! -d "$old" ]; then unlink current; old=; fi
 if [ "$old" = "$next" ]; then
     ready "$port" "$old" || { echo "Running release unhealthy" >&2; exit 1; }
     exit 0
 fi
-[ "$(cat failed 2>/dev/null || true)" = "$new" ] && exit 0
-
-begun=$(date +%s)
-if [ -s retry ]; then
-    read -r revision phase attempts until_time < retry
-    if [ "$revision" = "$new" ] && (( begun < until_time )); then
-        echo "Postponing ${new:0:7} after $attempts failures in $phase" >&2
-        exit 1
-    fi
+if [ "$(cat failed 2>/dev/null || true)" = "$new" ]; then
+    echo "Build failed for $new, waiting for a new revision" >&2
+    exit 1
 fi
 
-# 同一阶段连续失败时逐步放慢重试。只清理本次尚未被引用的候选目录。
+begun=$(date +%s)
+check_retry retry "$new"
+
+# 先归还候选目录的空间，再尝试写入失败记录。
 finish()
 {
-    local status=$? count=1 delay=0
+    local status=$?
     if [ -n "${try:-}" ]; then stop_try; fi
     cd "$home"
     if [ "$status" = 0 ]; then return; fi
-    if [ "${revision:-}" = "$new" ] && [ "$phase" = "$stage" ]; then
-        count=$((attempts + 1))
-        if (( count > 6 )); then count=6; fi
-        delay=$((60 << (count - 1)))
-    fi
-    echo "$new $stage $count $(($(date +%s) + delay))" > retry.new
-    mv -T retry.new retry
-    echo "Update ${new:0:7} failed in $stage, retry delay ${delay}s" >&2
-    if [ ! -e pending ] && [ "$(readlink current || true)" != "$next" ] && ! occupied "$next"; then
+    if [ -s recovery ]; then read -r prior candidate < recovery; fi
+    if [ ! -e pending ] && [ "$(readlink current || true)" != "$next" ] &&
+       [ "${candidate:-}" != "$next" ] && ! occupied "$next"; then
         rm -rf "${home:?}/$next"
+    fi
+    if [ "$stage" = build ] && [ "$(cat failed 2>/dev/null || true)" = "$new" ]; then
+        echo "Build failed for $new, waiting for a new revision" >&2
+    else
+        record_retry retry "$new" "$stage"
     fi
 }
 
@@ -232,7 +272,7 @@ else
     exit 1
 fi
 trap - EXIT
-rm -f failed retry
+rm -f failed retry recovery
 echo "Version ${new:0:7} is online after $(($(date +%s) - begun)) seconds"
 
 # 只留最近三版

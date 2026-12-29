@@ -34,13 +34,66 @@ function pause()
     window.dispatchEvent(new Event(CHOICE));
 }
 
-// 本地存储故障时不会有 storage 事件，单独通知已打开的标签页。
-function listenForPause()
+function clearPause()
 {
-    if (location.origin !== SITE_URL || !window.BroadcastChannel) return;
-    const channel = new BroadcastChannel(PAUSED);
-    channel.onmessage = pause;
-    return () => channel.close();
+    try { sessionStorage.removeItem(PAUSED); } catch { /* 保留更严格的选择 */ }
+    unsaved = false;
+}
+
+function openChannel()
+{
+    try { return new BroadcastChannel(PAUSED); }
+    catch { return null; }
+}
+
+function announce(value: "yes" | "no" | "pause")
+{
+    const channel = openChannel();
+    try
+    {
+        if (channel)
+        {
+            channel.postMessage(value);
+            return;
+        }
+    }
+    catch { /* 通道不可用时仍以本地选择为准 */ }
+    finally { channel?.close(); }
+    // 相同的选择不会触发 storage 事件，通道不可用时用临时键通知。
+    if (value !== "pause")
+    {
+        try
+        {
+            localStorage.setItem(PAUSED, value);
+            localStorage.removeItem(PAUSED);
+        } catch { /* 原选择已保存 */ }
+    }
+}
+
+// 即使重复保存同一个值也要通知其他标签页。只在持久化结果一致时解除暂停。
+function listenForChoice()
+{
+    if (location.origin !== SITE_URL) return;
+    const channel = openChannel();
+    function saved(value: unknown)
+    {
+        if (value !== "yes" && value !== "no") return;
+        try { if (localStorage.getItem(CHOICE) !== value) return; }
+        catch { return; }
+        clearPause();
+        window.dispatchEvent(new Event(CHOICE));
+    }
+    function changed(event: StorageEvent)
+    {
+        if (event.key === CHOICE || event.key === PAUSED) saved(event.newValue);
+    }
+    if (channel) channel.onmessage = ({ data }) => data === "pause" ? pause() : saved(data);
+    window.addEventListener("storage", changed);
+    return () =>
+    {
+        channel?.close();
+        window.removeEventListener("storage", changed);
+    };
 }
 
 function choice(): Choice
@@ -82,21 +135,15 @@ function save(value: "yes" | "no", asked: HTMLElement | null)
     try
     {
         localStorage.setItem(CHOICE, value);
-        try { sessionStorage.removeItem(PAUSED); } catch { /* 保留更严格的选择 */ }
-        unsaved = false;
     } catch
     {
-        // 写不进去时也要立即停用，尽量清掉上一次的同意。
         pause();
-        if (window.BroadcastChannel)
-        {
-            const channel = new BroadcastChannel(PAUSED);
-            channel.postMessage("no");
-            channel.close();
-        }
         try { localStorage.removeItem(CHOICE); } catch { /* 当前页面仍按拒绝处理 */ }
+        announce("pause");
         return;
     }
+    clearPause();
+    announce(value);
     if (value === "no") window[DISABLE] = true;
     asked?.focus();
     setOpener(null);
@@ -205,7 +252,7 @@ export function Analytics()
 {
     const saved = useChoice();
     const enabled = saved === "yes";
-    useEffect(listenForPause, []);
+    useEffect(listenForChoice, []);
     const pathname = usePathname();
     const known = pages.has(pathname.replace(/^\/(ms|zh)(?=\/|$)/, "") || "/");
 
