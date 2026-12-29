@@ -5,6 +5,7 @@ export const common: Common = {
     foot: "这是一家示范网店。订单、文件和改动都只留在你的浏览器里。不会真的印，也不会收钱。",
     analytics: "统计设置",
     analyticsAsk: "可以用 Google Analytics 的 Cookie 统计你的访问吗？",
+    analyticsError: "选择未能保存。本次访问已停用统计，请重试。",
     analyticsNo: "不要",
     analyticsYes: "可以",
     skip: "跳到内容",

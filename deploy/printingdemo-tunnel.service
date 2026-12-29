@@ -13,7 +13,7 @@ DynamicUser=true
 LoadCredential=token:/etc/printingdemo/tunnel-token
 Environment=TUNNEL_TRANSPORT_PROTOCOL=http2
 ExecStart=/usr/bin/cloudflared --no-autoupdate tunnel run --token-file %d/token
-TimeoutStartSec=infinity
+TimeoutStartSec=60s
 Restart=always
 RestartSec=5s
 NoNewPrivileges=true

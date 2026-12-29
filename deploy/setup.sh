@@ -4,6 +4,11 @@
 # 隧道的 token 不在仓库里，先放进 /etc/printingdemo/tunnel-token（README 有写）。
 set -euo pipefail
 
+if ! grep -q '[^[:space:]]' /etc/printingdemo/tunnel-token; then
+    echo "Missing or empty tunnel token" >&2
+    exit 1
+fi
+
 here=$(cd "$(dirname "$0")" && pwd)
 export DEBIAN_FRONTEND=noninteractive
 
@@ -67,6 +72,8 @@ install -m 644 "$here"/printingdemo*.service "$here"/printingdemo*.timer /etc/sy
 install -d -m 700 /etc/printingdemo
 systemctl daemon-reload
 systemctl enable -q printingdemo.service printingdemo-tunnel.service
-systemctl restart printingdemo.service printingdemo-tunnel.service
+systemctl restart printingdemo.service
 systemctl enable -q --now printingdemo-update.timer
-echo "Ready. The first version is being built: journalctl -fu printingdemo-update"
+systemctl restart printingdemo-tunnel.service
+systemctl is-active --quiet printingdemo-tunnel.service
+echo "Tunnel connected. Check the site build: journalctl -fu printingdemo-update"

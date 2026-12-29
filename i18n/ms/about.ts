@@ -22,7 +22,7 @@ export const about: About = {
     ],
     keeps: "Semuanya kekal dalam pelayar anda",
     keepsText: "Reka bentuk, pesanan dan perubahan anda disimpan dalam pelayar ini, pada peranti ini. Semua itu tidak dihantar kepada kami. Di telefon lain, kedai ini bermula semula.",
-    counted: "Jika anda setuju, Google Analytics mengira halaman dan pesanan demo yang selesai, bukan nama, reka bentuk atau isi pesanan anda. Jawapan boleh diubah di hujung setiap halaman.",
+    counted: "Jika anda setuju, Google Analytics mengira halaman dan pesanan demo yang selesai, bukan nama, reka bentuk atau isi pesanan anda. Jawapan boleh diubah di kaki halaman kedai.",
     drawn: "Dilukis untuk kedai ini",
     drawnText: "Kambing, wau, sticker dan gambar produk semuanya dibuat untuk demo ini. Bentuk peta daripada Natural Earth.",
 };

@@ -17,9 +17,12 @@ const pages = new Set(["/", "/about", "/products", "/products/mine", "/basket", 
 
 type Choice = "yes" | "no" | "ask" | null;
 
+let unsaved = false;
+
 function choice(): Choice
 {
     if (location.origin !== SITE_URL) return null;
+    if (unsaved) return "no";
     try
     {
         const saved = localStorage.getItem(CHOICE);
@@ -48,6 +51,26 @@ function setOpener(button: HTMLElement | null)
 {
     opener = button;
     window.dispatchEvent(new Event(CHOICE));
+}
+
+function save(value: "yes" | "no", asked: HTMLElement | null)
+{
+    try
+    {
+        localStorage.setItem(CHOICE, value);
+        unsaved = false;
+    } catch
+    {
+        // 写不进去时也要立即停用，尽量清掉上一次的同意。
+        unsaved = true;
+        window[DISABLE] = true;
+        try { localStorage.removeItem(CHOICE); } catch { /* 当前页面仍按拒绝处理 */ }
+        window.dispatchEvent(new Event(CHOICE));
+        return;
+    }
+    if (value === "no") window[DISABLE] = true;
+    asked?.focus();
+    setOpener(null);
 }
 
 // 页脚里的按钮，随时可以改
@@ -82,11 +105,12 @@ export function AnalyticsAsk()
     const saved = useChoice();
     const settled = useSettled();
     const asked = useOpener();
+    const failed = useSyncExternalStore(subscribe, () => unsaved, () => false);
     const trouble = useShop((shop) => shop.trouble); // 存不进去的提示也在屏幕底部，先让它说完
     const strip = useRef<HTMLElement>(null);
     const question = useId();
     const t = useWords("common");
-    const open = saved !== null && (asked !== null || (saved === "ask" && settled && !trouble));
+    const open = saved !== null && (failed || asked !== null || (saved === "ask" && settled && !trouble));
 
     useEffect(() =>
     {
@@ -100,20 +124,13 @@ export function AnalyticsAsk()
 
     if (!open) return null;
 
-    function save(value: "yes" | "no")
-    {
-        try { localStorage.setItem(CHOICE, value); } catch { return; }
-        asked?.focus();
-        setOpener(null);
-    }
-
     const answer = (value: "yes" | "no", label: string) => (
         <Button
             variant="text"
             size="text"
             aria-pressed={saved === "ask" ? undefined : saved === value}
             className="aria-pressed:font-bold aria-pressed:decoration-2"
-            onClick={() => save(value)}
+            onClick={() => save(value, asked)}
         >
             {label}
         </Button>
@@ -126,7 +143,9 @@ export function AnalyticsAsk()
             aria-labelledby={question}
             className="sheet sticky bottom-[max(12px,env(safe-area-inset-bottom))] z-40 mx-auto mb-3 flex w-fit max-w-[calc(100%-24px)] items-center gap-3 rounded-paper py-1.5 pr-3 pl-5 transition-opacity duration-300 max-md:gap-2 max-md:pr-2 max-md:pl-4 starting:opacity-0"
         >
-            <p id={question} className="text-[16px] leading-[22px] font-medium text-pretty">{t.analyticsAsk}</p>
+            <p id={question} className="text-[16px] leading-[22px] font-medium text-pretty">{t.analyticsAsk}
+                {failed && <span role="alert" className="block">{t.analyticsError}</span>}
+            </p>
             {answer("no", t.analyticsNo)}
             {answer("yes", t.analyticsYes)}
         </aside>
@@ -168,15 +187,18 @@ export function Analytics()
             // 改口说不要，之前放的 Cookie 也拿走
             if (choice() === "no")
             {
-                for (const [, name] of document.cookie.matchAll(/(_ga\w*)=/g)) document.cookie = `${name}=; path=/; max-age=0`;
+                const stream = "_ga_" + ID.slice(2);
+                document.cookie = "_ga=; path=/; max-age=0";
+                document.cookie = stream + "=; path=/; max-age=0";
+                // 旧版的父域通用标识可能由其他站点共用，只清理本站数据流。
+                document.cookie = stream + "=; path=/; max-age=0; domain=" + location.hostname.split(".").slice(1).join(".");
             }
             return;
         }
         // 只传预设路径。账单号、设计编号、付款链接和表单内容都留在浏览器。
         const url = SITE_URL + pathname;
         if (url === previous) return;
-        const referrer = previous || (document.referrer ? new URL(document.referrer).origin : "");
-        tag("set", { page_location: url, page_title: document.title, page_referrer: referrer });
+        tag("set", { page_location: url, page_title: "", page_referrer: "" });
         if (!started)
         {
             // 写在 config 里不生效，要用 set：不拿去做广告；Cookie 只放在这个网址，不跟去 bytespheres.com 的其他网站
