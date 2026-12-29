@@ -18,11 +18,35 @@ const pages = new Set(["/", "/about", "/products", "/products/mine", "/basket", 
 type Choice = "yes" | "no" | "ask" | null;
 
 let unsaved = false;
+const PAUSED = CHOICE + "-paused";
+
+function paused()
+{
+    try { return sessionStorage.getItem(PAUSED) === "yes"; }
+    catch { return false; }
+}
+
+function pause()
+{
+    unsaved = true;
+    window[DISABLE] = true;
+    try { sessionStorage.setItem(PAUSED, "yes"); } catch { /* 只能停用到页面关闭 */ }
+    window.dispatchEvent(new Event(CHOICE));
+}
+
+// 本地存储故障时不会有 storage 事件，单独通知已打开的标签页。
+function listenForPause()
+{
+    if (location.origin !== SITE_URL || !window.BroadcastChannel) return;
+    const channel = new BroadcastChannel(PAUSED);
+    channel.onmessage = pause;
+    return () => channel.close();
+}
 
 function choice(): Choice
 {
     if (location.origin !== SITE_URL) return null;
-    if (unsaved) return "no";
+    if (unsaved || paused()) return "no";
     try
     {
         const saved = localStorage.getItem(CHOICE);
@@ -58,14 +82,19 @@ function save(value: "yes" | "no", asked: HTMLElement | null)
     try
     {
         localStorage.setItem(CHOICE, value);
+        try { sessionStorage.removeItem(PAUSED); } catch { /* 保留更严格的选择 */ }
         unsaved = false;
     } catch
     {
         // 写不进去时也要立即停用，尽量清掉上一次的同意。
-        unsaved = true;
-        window[DISABLE] = true;
+        pause();
+        if (window.BroadcastChannel)
+        {
+            const channel = new BroadcastChannel(PAUSED);
+            channel.postMessage("no");
+            channel.close();
+        }
         try { localStorage.removeItem(CHOICE); } catch { /* 当前页面仍按拒绝处理 */ }
-        window.dispatchEvent(new Event(CHOICE));
         return;
     }
     if (value === "no") window[DISABLE] = true;
@@ -174,7 +203,9 @@ let previous = "";
 
 export function Analytics()
 {
-    const enabled = useChoice() === "yes";
+    const saved = useChoice();
+    const enabled = saved === "yes";
+    useEffect(listenForPause, []);
     const pathname = usePathname();
     const known = pages.has(pathname.replace(/^\/(ms|zh)(?=\/|$)/, "") || "/");
 
@@ -185,7 +216,7 @@ export function Analytics()
         {
             previous = "";
             // 改口说不要，之前放的 Cookie 也拿走
-            if (choice() === "no")
+            if (saved === "no")
             {
                 const stream = "_ga_" + ID.slice(2);
                 document.cookie = "_ga=; path=/; max-age=0";
@@ -210,7 +241,7 @@ export function Analytics()
         // 首屏已由 config 发送，只有站内换页需要手动发送。
         else tag("event", "page_view", { send_to: ID });
         previous = url;
-    }, [enabled, known, pathname]);
+    }, [enabled, known, pathname, saved]);
 
     return enabled && known ? <Script src={`https://www.googletagmanager.com/gtag/js?id=${ID}`} referrerPolicy="origin" /> : null;
 }

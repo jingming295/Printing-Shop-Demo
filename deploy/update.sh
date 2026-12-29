@@ -23,6 +23,25 @@ running()
     echo "$pid"
 }
 
+# 服务先 cd 再写 pid。交接时不能把还未登记的进程当成已经退出。
+occupied()
+{
+    local cwd
+    for cwd in /proc/[0-9]*/cwd; do
+        if [[ "$cwd" -ef "$home/$1" ]]; then return 0; fi
+    done
+    return 1
+}
+
+listening() { (exec 8<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; }
+
+stop_release()
+{
+    local pid
+    pid=$(running "$1") || return 1
+    [ "$pid" = "$2" ] && kill "$pid"
+}
+
 opens()
 {
     local page code
@@ -70,15 +89,25 @@ rollback()
     else
         switch_to "$prior" || return 1
     fi
-    if pid=$(running "$candidate"); then
-        kill "$pid" || return 1
-        for _ in $(seq 1 40); do
-            running "$candidate" >/dev/null || break
-            sleep 0.5
-        done
-        if running "$candidate" >/dev/null; then return 1; fi
+    # 链接已切回，等进入候选目录的进程完成登记后再停止它。
+    for _ in $(seq 1 40); do
+        if pid=$(running "$candidate"); then
+            stop_release "$candidate" "$pid" || return 1
+            break
+        fi
+        occupied "$candidate" || break
+        sleep 0.5
+    done
+    for _ in $(seq 1 40); do
+        occupied "$candidate" || break
+        sleep 0.5
+    done
+    if occupied "$candidate"; then return 1; fi
+    if [ "$prior" != - ]; then
+        ready "$port" "$prior" || return 1
+    elif listening; then
+        return 1
     fi
-    if [ "$prior" != - ]; then ready "$port" "$prior" || return 1; fi
     unlink pending
 }
 
@@ -93,20 +122,52 @@ next=releases/$new
 old=$(readlink current || true)
 if [ -n "$old" ] && [ ! -d "$old" ]; then unlink current; old=; fi
 if [ "$old" = "$next" ]; then
-    running "$old" >/dev/null || { echo "Cannot verify running version" >&2; exit 1; }
+    ready "$port" "$old" || { echo "Running release unhealthy" >&2; exit 1; }
     exit 0
 fi
 [ "$(cat failed 2>/dev/null || true)" = "$new" ] && exit 0
 
 begun=$(date +%s)
+if [ -s retry ]; then
+    read -r revision phase attempts until_time < retry
+    if [ "$revision" = "$new" ] && (( begun < until_time )); then
+        echo "Postponing ${new:0:7} after $attempts failures in $phase" >&2
+        exit 1
+    fi
+fi
+
+# 同一阶段连续失败时逐步放慢重试。只清理本次尚未被引用的候选目录。
+finish()
+{
+    local status=$? count=1 delay=0
+    if [ -n "${try:-}" ]; then stop_try; fi
+    cd "$home"
+    if [ "$status" = 0 ]; then return; fi
+    if [ "${revision:-}" = "$new" ] && [ "$phase" = "$stage" ]; then
+        count=$((attempts + 1))
+        if (( count > 6 )); then count=6; fi
+        delay=$((60 << (count - 1)))
+    fi
+    echo "$new $stage $count $(($(date +%s) + delay))" > retry.new
+    mv -T retry.new retry
+    echo "Update ${new:0:7} failed in $stage, retry delay ${delay}s" >&2
+    if [ ! -e pending ] && [ "$(readlink current || true)" != "$next" ] && ! occupied "$next"; then
+        rm -rf "${home:?}/$next"
+    fi
+}
+
 echo "Building ${new:0:7}"
-if running "$next" >/dev/null; then echo "Release still running" >&2; exit 1; fi
+if occupied "$next"; then echo "Release still running" >&2; exit 1; fi
+stage=clone
+try=
+trap finish EXIT
 rm -rf "$next"
 git clone -q --depth 1 --branch "$branch" "$source" "$next"
 [ "$(git -C "$next" rev-parse HEAD)" = "$new" ]
 cd "$next"
 
 # 下载失败留给下一次轮询。只有构建本身失败才跳过该提交。
+stage=install
 yarn=$(npx --yes --package=yarn@1.22.22 -c 'command -v yarn')
 if [ -n "$old" ] && cmp -s yarn.lock "$home/$old/yarn.lock" && [ -d "$home/$old/node_modules" ]; then
     cp -al "$home/$old/node_modules" node_modules
@@ -118,6 +179,7 @@ if [ -n "$old" ] && [ -d "$home/$old/.next/cache" ]; then
     cp -a "$home/$old/.next/cache" .next/cache
 fi
 echo "$new" > public/release.txt
+stage=build
 if ! "$yarn" --silent build > build.log 2>&1; then
     tail -30 build.log
     echo "$new" > "$home/failed"
@@ -127,7 +189,11 @@ fi
 # 仅继承新版本没有的资源。首次退役时开始计时，以后保留原退役时间。
 if [ -n "$old" ]; then
     prior="$home/$old"
-    find "$prior/.next/static" "$prior/public/fonts/ui" -type f -print0 > assets.list
+    stage=assets
+    find "$prior/.next/static" -type f -print0 > assets.list
+    if [ -d "$prior/public/fonts" ]; then
+        find "$prior/public/fonts" -type f \( -name '*.woff' -o -name '*.woff2' \) -print0 >> assets.list
+    fi
     while IFS= read -r -d '' file; do
         path=${file#"$prior/"}
         [ ! -e "$path" ] || continue
@@ -139,27 +205,37 @@ if [ -n "$old" ]; then
     done < assets.list
 fi
 
+stage=preview
 node node_modules/next/dist/bin/next start -H 127.0.0.1 -p "$spare" > start.log 2>&1 9>&- &
 try=$!
 stop_try() { kill "$try" 2>/dev/null || true; wait "$try" 2>/dev/null || true; }
-trap stop_try EXIT
 ready "$spare" "$next"
 stop_try
-trap - EXIT
+try=
 
 cd "$home"
-if [ -n "$old" ]; then pid=$(running "$old"); fi
+stage=switch
+pid=
+if [ -n "$old" ] && ! pid=$(running "$old"); then
+    if occupied "$old" || listening; then
+        echo "Cannot identify old service" >&2
+        exit 1
+    fi
+fi
 echo "${old:--} $next" > pending.new
 mv -T pending.new pending
-if switch_to "$next" && { [ -z "$old" ] || kill "$pid"; } && ready "$port" "$next"; then
+if switch_to "$next" && { [ -z "$pid" ] || stop_release "$old" "$pid"; } && ready "$port" "$next"; then
     unlink pending
 else
     echo "Switch failed, rolling back" >&2
     rollback || echo "Recovery failed, keeping both releases" >&2
     exit 1
 fi
-rm -f failed
+trap - EXIT
+rm -f failed retry
 echo "Version ${new:0:7} is online after $(($(date +%s) - begun)) seconds"
 
 # 只留最近三版
-ls -1dt releases/* | tail -n +4 | while read -r gone; do [ "$gone" = "$next" ] || rm -rf "${home:?}/$gone"; done
+ls -1dt releases/* | tail -n +4 | while read -r gone; do
+    [ "$gone" = "$next" ] || [ "$gone" = "$old" ] || occupied "$gone" || rm -rf "${home:?}/$gone"
+done

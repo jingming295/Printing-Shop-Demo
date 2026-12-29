@@ -5,7 +5,7 @@ export const common: Common = {
     foot: "Kedai ini hanya demo. Pesanan, fail dan perubahan kekal dalam pelayar anda. Tiada apa-apa dicetak dan tiada bayaran dikenakan.",
     analytics: "Tetapan analitik",
     analyticsAsk: "Boleh kami kira lawatan anda dengan kuki Google Analytics?",
-    analyticsError: "Pilihan anda tidak dapat disimpan. Analitik dimatikan untuk lawatan ini. Sila cuba lagi.",
+    analyticsError: "Pilihan anda tidak dapat disimpan. Analitik dimatikan pada halaman ini tetapi mungkin aktif semula selepas dimuat semula. Sila cuba lagi.",
     analyticsNo: "Tidak",
     analyticsYes: "Boleh",
     skip: "Terus ke kandungan",

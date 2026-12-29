@@ -67,13 +67,29 @@ then
 fi
 
 id printingdemo > /dev/null 2>&1 || useradd --system --create-home --home-dir /srv/printingdemo --shell /usr/sbin/nologin printingdemo
+# 与轮询共用锁。首次创建时也要让更新用户可写。
+exec 9>>/srv/printingdemo/lock
+flock -w 1200 9
+chown printingdemo:printingdemo /srv/printingdemo/lock
 install -m 755 "$here/update.sh" /srv/printingdemo/update.sh
 install -m 644 "$here"/printingdemo*.service "$here"/printingdemo*.timer /etc/systemd/system/
 install -d -m 700 /etc/printingdemo
 systemctl daemon-reload
 systemctl enable -q printingdemo.service printingdemo-tunnel.service
 systemctl restart printingdemo.service
+exec 9>&-
 systemctl enable -q --now printingdemo-update.timer
+systemctl start --no-block printingdemo-update.service
 systemctl restart printingdemo-tunnel.service
 systemctl is-active --quiet printingdemo-tunnel.service
-echo "Tunnel connected. Check the site build: journalctl -fu printingdemo-update"
+echo "Tunnel connected. Waiting for the homepage."
+for _ in $(seq 1 240); do
+    if code=$(curl -s --max-time 2 -o /dev/null -w "%{http_code}" http://127.0.0.1:3004/) && [ "$code" = 200 ]; then
+        systemctl is-active --quiet printingdemo-tunnel.service
+        echo "Homepage ready"
+        exit 0
+    fi
+    sleep 3
+done
+echo "Homepage unavailable. Check journalctl -u printingdemo-update" >&2
+exit 1

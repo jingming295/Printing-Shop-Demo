@@ -3,7 +3,7 @@ export const common = {
     foot: "This shop is a demo. Orders, files and changes stay in your browser. Nothing is printed and nobody is charged.",
     analytics: "Analytics settings",
     analyticsAsk: "May we count your visits with Google Analytics cookies?",
-    analyticsError: "We couldn’t save your choice. Analytics is off for this visit. Please try again.",
+    analyticsError: "Your choice couldn’t be saved. Analytics is off on this page but may resume after a reload. Please try again.",
     analyticsNo: "No",
     analyticsYes: "Yes",
     skip: "Skip to the content",

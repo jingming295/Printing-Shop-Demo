@@ -50,7 +50,7 @@ None are needed for the shop itself. The Stripe Checkout routes are kept for lat
 2. Copy `deploy/` to the machine and save the tunnel's token there in `/etc/printingdemo/tunnel-token`, readable by root only.
 3. Run `deploy/setup.sh` as root. Run it again after changing anything in `deploy/`.
 
-From then on every push to `master` goes online by itself. The machine asks GitHub once a minute, builds a new version next to the running one, opens a few of its pages and then switches, which takes about a second. The updater verifies the running release and rolls back a failed switch. After an interruption it restores the previous version before trying again. Download failures retry on the next poll. A failed build waits for a new commit. Retired scripts and fonts remain available for 30 days.
+From then on every push to `master` goes online by itself. The machine asks GitHub once a minute, builds a new version next to the running one, opens a few of its pages and then switches, which takes about a second. The updater verifies the running release and rolls back a failed switch. After an interruption it restores the previous version before trying again. The first download failure retries on the next poll. Repeated failures at the same stage back off for up to 32 minutes and are logged in the journal. The updater removes unused failed candidates and checks the running site even when the revision is unchanged. A failed build waits for a new commit. Retired scripts and fonts remain available for 30 days.
 
 ```bash
 journalctl -u printingdemo-update                    # what the updates did
