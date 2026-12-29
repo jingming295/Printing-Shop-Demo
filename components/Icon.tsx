@@ -15,6 +15,7 @@ const ICONS = {
     text: '<path d="M5 7V5h14v2M12 5v14M9 19h6"/>',
     photo: '<rect x="3.5" y="4.5" width="17" height="15"/><circle cx="9" cy="9.8" r="1.7"/><path d="m4 17.5 5-4.8 3.6 3.3 3.2-3 4.7 4.4"/>',
     upload: '<path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/>',
+    save: '<path d="M4 3.5h12l4.5 4.6v12.4h-17v-17zM8 3.5v6h7v-6M7.5 20.5v-7h9v7"/>',
     shapes: '<circle cx="8" cy="8" r="4.5"/><rect x="12.5" y="12.5" width="8" height="8"/>',
     sticker: '<path d="M20 13A8 8 0 1 0 11 20.5c4-1 8-4 9-7.5Z"/><path d="M11 20.5c0-4.5 3-7.5 9-7.5"/>',
     qr: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.5v2.5H14zM18 18h2v2h-2zM18.5 14H20M14 20h1.5"/>',

@@ -15,6 +15,13 @@ export const editor = {
     about: "This design",
     sizeLine: "#, @. ", // 哪种产品，多大
     blank: "My design",
+    productType: "Print product",
+    openDesign: "Open a saved design",
+    drafts: "My designs",
+    saveDesign: "Save",
+    retrySave: "Retry save",
+    autoSave: "Changes save automatically in this browser",
+    autoShort: "Autosave on",
     saved: "Saved in this browser",
     savedShort: "Saved here",
     waiting: "Saving…",

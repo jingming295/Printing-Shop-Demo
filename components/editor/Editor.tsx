@@ -10,8 +10,9 @@ import { useShopName } from "@/hooks/useShopName";
 import { EditorContext, EditorStore, inkOn, TOOLS, useEditor, useStore, type Drawer, type Tool } from "@/lib/design/editor";
 import { cn } from "@/lib/utils";
 import { getShop, useShop } from "@/lib/store/shop";
-import { Foot, MorePanel, PhoneTools, PhoneTop, Rail, Sides, TopBar } from "./Bars";
+import { Foot, MorePanel, PhoneTools, PhoneTop, Rail, Save, Sides, TopBar } from "./Bars";
 import { CheckPanel } from "./CheckPanel";
+import { DesignPicker } from "./DesignPicker";
 import { plainText, useKeys } from "./keys";
 import { LayersPanel } from "./LayersPanel";
 import { ObjectBar, PhoneBar } from "./ObjectBar";
@@ -40,7 +41,13 @@ function useMedia(query: string)
     }, () => window.matchMedia(query).matches, () => false);
 }
 
-function Desk({ packs }: { packs: number })
+interface LayoutProps
+{
+    packs: number;
+    visits: Map<string, string>;
+}
+
+function Desk({ packs, visits }: LayoutProps)
 {
     const t = useWords("editor"), drawer = useEditor((state) => state.drawer), tool = isTool(drawer) ? drawer : "templates", Panel = PANELS[tool];
     const nothing = useEditor((state) => !state.picked.length);
@@ -51,6 +58,7 @@ function Desk({ packs }: { packs: number })
             <div className="row-span-2 grid min-h-0"><Rail tool={tool} /></div>
             <section aria-label={t.tool[tool]} className={cn(side, "row-span-2 border-r border-work-line")}>
                 <h2 className="mb-3 font-sans text-[18px] leading-6 font-bold">{t.tool[tool]}</h2>
+                {tool === "templates" && <DesignPicker visits={visits} />}
                 <Panel phone={false} />
             </section>
             <Stage phone={false} pad={[97, 36, 42, 58]}><ObjectBar /></Stage>
@@ -67,9 +75,10 @@ function Desk({ packs }: { packs: number })
 }
 
 // 手机和平板：工具从下面拉出来；横着拿时，工具在左边，抽屉在右边
-function Phone({ packs }: { packs: number })
+function Phone({ packs, visits }: LayoutProps)
 {
     const store = useStore(), t = useWords("editor"), drawer = useEditor((state) => state.drawer), nothing = useEditor((state) => !state.picked.length);
+    const twoSides = useEditor((state) => state.doc.pages.length > 1);
     const side = useMedia("(orientation: landscape) and (max-height: 540px), (orientation: landscape) and (min-width: 821px)");
     // 键盘弹出来以后只剩一小块，先让出地方
     const tight = useMedia("(max-height: 520px)") && !side;
@@ -83,7 +92,7 @@ function Phone({ packs }: { packs: number })
             <div className={cn("flex min-h-0 flex-1", side ? "flex-row" : "flex-col")}>
                 {side && <PhoneTools side />}
                 <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
-                    <Stage phone pad={side ? [14, 24, 14, 24] : [12, 24, 12, 24]} className="flex-1" />
+                    <Stage phone pad={[twoSides ? 62 : side ? 14 : 12, 24, side ? 14 : 12, 24]} className="flex-1" />
                     <div className="pointer-events-none absolute inset-x-0 top-2.5 flex justify-center *:pointer-events-auto"><Sides phone /></div>
                     {(!open || side) && <PhoneBar />}
                 </div>
@@ -92,9 +101,11 @@ function Phone({ packs }: { packs: number })
                         <div className={cn("flex flex-none items-center justify-between pr-1.5", side ? "h-12" : "h-14", back ? "pl-1.5" : "pl-4.5")}>
                             {back && <Button variant="work-ghost" size="icon" aria-label={t.backTools} onClick={() => store.set({ drawer: "more" })}><Icon name="back" weight={2} /></Button>}
                             <h2 className="flex-1 font-sans text-[18px] leading-6 font-bold">{isTool(open) ? t.tool[open] : names[open]}</h2>
+                            {open === "more" && <Save />}
                             <Button variant="work-ghost" size="icon" aria-label={t.close} onClick={() => store.set({ drawer: null })}><Icon name="close" size={22} weight={2} /></Button>
                         </div>
                         <div key={open} className="thin-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-4.5 pb-4.5">
+                            {open === "templates" && <DesignPicker visits={visits} phone />}
                             {Panel ? <Panel phone /> : open === "object" ? <ObjectPanel phone /> : open === "layers" ? <LayersPanel phone /> : open === "check" ? <CheckPanel phone /> : <MorePanel />}
                         </div>
                     </section>
@@ -105,7 +116,7 @@ function Phone({ packs }: { packs: number })
     );
 }
 
-function Opened({ store, packs }: { store: EditorStore; packs: number })
+function Opened({ store, packs, visits }: LayoutProps & { store: EditorStore })
 {
     // 跟 globals.css 里的 desk 一样宽
     const wide = useMedia("(min-width: 1261px)"), lang = useLang();
@@ -144,7 +155,7 @@ function Opened({ store, packs }: { store: EditorStore; packs: number })
         <EditorContext value={store}>
             <Uploads>
                 {/* 换语言、换宽度时，画布重新量一次大小 */}
-                <div key={`${lang} ${wide}`} className="h-full">{wide ? <Desk packs={packs} /> : <Phone packs={packs} />}</div>
+                <div key={`${lang} ${wide}`} className="h-full">{wide ? <Desk packs={packs} visits={visits} /> : <Phone packs={packs} visits={visits} />}</div>
                 <Dialogs />
             </Uploads>
         </EditorContext>
@@ -181,6 +192,8 @@ export function Editor()
     const t = useWords("editor"), lang = useLang(), shopName = useShopName(), ready = useShop((shop) => shop.ready);
     const [design, product, template, upload, amount] = [useQuery("design"), useQuery("product"), useQuery("template"), useQuery("upload"), useQuery("packs")];
     const [start, setStart] = useState<Start | null>(null);
+    // 只记住这次打开编辑器后用过的产品，不自动改到上次的稿子。
+    const [visits] = useState(() => new Map<string, string>());
     const asked = design ? `design ${design}` : `new ${product ?? ""} ${template ?? ""} ${upload ?? ""}`;
 
     if (ready && start?.asked !== asked && !(design && start?.store?.state.id === design))
@@ -189,12 +202,13 @@ export function Editor()
         const wanted = products.find(({ id }) => id === (kept?.product ?? product ?? "posters"));
         const gone = design && !kept ? "design" : !wanted ? "product" : undefined;
         const store = gone ? null : new EditorStore({ product: wanted!, lang, shopName, blank: t.blank, design: kept, template: upload ? null : template });
-        if (store && !kept) store.state.drawer = upload ? "files" : null;
+        if (store && upload && !kept) store.state.drawer = "files";
+        else if (store && start?.store?.state.drawer === "templates") store.state.drawer = "templates";
         setStart({ asked, store, gone });
     }
 
     if (!start) return <div role="status" className="grid h-full place-items-center text-[16px] font-semibold text-work-soft">{t.loading}</div>;
     if (!start.store) return start.gone === "design" ? <Gone title={t.noDesign} text={t.noDesignText} /> : <Gone title={t.noProduct} text={t.noProductText} />;
     const { least } = start.store.product, packs = Math.max(least, Math.round(Number(amount)) || least);
-    return <Opened key={start.asked} store={start.store} packs={packs} />;
+    return <Opened key={start.asked} store={start.store} packs={packs} visits={visits} />;
 }

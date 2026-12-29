@@ -26,7 +26,24 @@ export const TOOL_ICONS: Record<Tool, IconName> = { templates: "templates", text
 function useSaved()
 {
     const t = useWords("editor"), saving = useEditor((state) => state.saving);
-    return saving === "failed" ? t.failed : saving === "waiting" ? t.waiting : t.saved;
+    return saving === "new" ? t.autoSave : saving === "failed" ? t.failed : saving === "waiting" ? t.waiting : t.saved;
+}
+
+export function Save()
+{
+    const store = useStore(), t = useWords("editor"), saving = useEditor((state) => state.saving);
+    return (
+        <Button
+            variant="work-ghost"
+            size="work"
+            className="px-2.5"
+            disabled={saving === "saved" || saving === "waiting"}
+            onClick={async () => { await store.save(); }}
+        >
+            <Icon name={saving === "saved" ? "check" : "save"} size={18} weight={2} />
+            {saving === "failed" ? t.retrySave : t.saveDesign}
+        </Button>
+    );
 }
 
 function useAdd(packs: number)
@@ -77,6 +94,7 @@ export function TopBar({ packs }: { packs: number })
                 </AgentInfo>
             </div>
             <Steps />
+            <Save />
             <Button variant="work-outline" size="work" onClick={() => store.set({ dialog: "preview", typing: null, cropping: null })}><Icon name="eye" size={18} />{t.preview}</Button>
             <Button variant="work-outline" size="work" aria-label={t.download} onClick={() => store.set({ dialog: "download", typing: null, cropping: null })}><Icon name="download" size={18} />PDF</Button>
             <AgentInfo label={t.price} value={`${total}, ${count}`} className="figures ml-1.5 text-right">
@@ -103,7 +121,7 @@ export function PhoneTop({ packs }: { packs: number })
                     <Name className="w-full text-[16px] leading-5" />
                 </label>
                 <AgentInfo label={t.about} value={line}>
-                    <p role="status" className="truncate text-[13px] leading-[17px] text-work-soft">{saved === t.saved ? t.savedShort : saved}</p>
+                    <p role="status" className="truncate text-[13px] leading-[17px] text-work-soft">{saved === t.saved ? t.savedShort : saved === t.autoSave ? t.autoShort : saved}</p>
                 </AgentInfo>
             </div>
             <Steps />
@@ -202,7 +220,7 @@ export function Foot()
     );
 }
 
-// 手机上“更多”里的九格
+// 手机上“更多”里的工具
 export function MorePanel()
 {
     const store = useStore(), t = useWords("editor"), guides = useEditor((state) => state.guides), wrong = useChecks().filter(({ ok }) => !ok).length;

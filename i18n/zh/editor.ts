@@ -17,6 +17,13 @@ export const editor: Editor = {
     about: "这份设计",
     sizeLine: "#，@。", // 哪种产品，多大
     blank: "我的设计",
+    productType: "印刷产品",
+    openDesign: "打开已保存的设计",
+    drafts: "我的设计",
+    saveDesign: "保存",
+    retrySave: "重新保存",
+    autoSave: "修改后会自动保存在这个浏览器里",
+    autoShort: "修改后自动保存",
     saved: "已存在这个浏览器里",
     savedShort: "已保存",
     waiting: "正在保存…",

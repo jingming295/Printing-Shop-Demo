@@ -48,6 +48,7 @@ function useTemplatePicture(id: string)
     const key = [product.id, product.width, product.height, id, shopName].join(" ");
     useEffect(() =>
     {
+        if (!id) return;
         let here = true;
         if (!drawn.has(key)) drawn.set(key, paintSmall(makeDoc(product, id, shopName), 340));
         drawn.get(key)!.then((picture) => { if (here) setUrl(picture); }, () => {});
@@ -58,11 +59,13 @@ function useTemplatePicture(id: string)
 
 function TemplateTile({ id, name, phone }: { id: string; name: string; phone: boolean })
 {
-    const { product } = useStore(), url = useTemplatePicture(id), t = useWords("editor");
-    const { width, height } = useMemo(() => makeDoc(product, null, ""), [product]);
+    const url = useTemplatePicture(id), t = useWords("editor");
+    const { width, height } = useEditor((state) => state.doc);
+    // 手机抽屉里的高版型也要留得下模板名称。
+    const wide = phone ? Math.max(52, Math.min(124, 154 * width / height)) : undefined;
     return (
-        <Toggle value={id} aria-label={fill(t.template, name)} className={cn("group text-left text-[13px] leading-[18px] font-semibold", phone && "w-31 flex-none")}>
-            <span className="grid place-items-center overflow-hidden rounded-[2px] bg-work-tile bg-contain bg-center bg-no-repeat shadow-[0_0_0_1px_var(--color-work-line)] group-aria-pressed:shadow-[0_0_0_2px_#fff,0_0_0_4px_var(--color-work-blue)]" style={{ aspectRatio: `${width} / ${height}`, backgroundImage: url && `url(${url})` }} />
+        <Toggle value={id} aria-label={fill(t.template, name)} className={cn("group text-left text-[13px] leading-[18px] font-semibold", phone && "flex-none")} style={{ width: wide }}>
+            <span className={cn("block overflow-hidden rounded-[2px] bg-contain bg-center bg-no-repeat shadow-[0_0_0_1px_var(--color-work-line)] group-aria-pressed:shadow-[0_0_0_2px_#fff,0_0_0_4px_var(--color-work-blue)]", id ? "bg-work-tile" : "bg-white")} style={{ aspectRatio: `${width} / ${height}`, backgroundImage: url && `url(${url})` }} />
             <span className="mt-2 block">{name}</span>
         </Toggle>
     );
@@ -79,10 +82,7 @@ export function TemplatesPanel({ phone }: PanelProps)
             {!phone && note}
             <OneOf aria-label={t.templates} value={now} onValueChange={(id) => store.switchTemplate(id || null)} className={phone ? "thin-scroll -mx-4.5 flex gap-2.5 overflow-x-auto px-4.5 py-1" : "grid grid-cols-2 gap-x-2 gap-y-3"}>
                 {templatesFor(product).map(({ id, name }) => <TemplateTile key={id} id={id} name={name[lang]} phone={phone} />)}
-                <Toggle value="" aria-label={fill(t.template, t.empty)} className={cn("group text-left text-[13px] leading-[18px] font-semibold", phone && "w-31 flex-none")}>
-                    <span className="block rounded-[2px] bg-white shadow-[0_0_0_1px_var(--color-work-line)] group-aria-pressed:shadow-[0_0_0_2px_#fff,0_0_0_4px_var(--color-work-blue)]" style={{ aspectRatio: `${width} / ${height}` }} />
-                    <span className="mt-2 block">{t.empty}</span>
-                </Toggle>
+                <TemplateTile id="" name={t.empty} phone={phone} />
             </OneOf>
             {phone && note}
         </>

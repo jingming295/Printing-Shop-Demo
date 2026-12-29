@@ -17,6 +17,13 @@ export const editor: Editor = {
     about: "Reka bentuk ini",
     sizeLine: "#, @. ", // 哪种产品，多大
     blank: "Reka bentuk saya",
+    productType: "Produk cetakan",
+    openDesign: "Reka bentuk tersimpan",
+    drafts: "Rekaan saya",
+    saveDesign: "Simpan",
+    retrySave: "Cuba simpan lagi",
+    autoSave: "Simpan automatik dalam pelayar ini",
+    autoShort: "Simpan automatik",
     saved: "Disimpan dalam pelayar ini",
     savedShort: "Sudah disimpan",
     waiting: "Sedang simpan…",

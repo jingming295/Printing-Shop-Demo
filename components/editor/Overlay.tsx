@@ -21,6 +21,22 @@ function useToScreen()
 }
 
 const line = (points: Point[]) => points.map((point) => point.map((value) => value.toFixed(1)).join(" ")).join("L");
+const frameOf = (item: Item, at: (point: Point) => Point) => corners(item.width, heightOf(item)).map((point) => at(toPaper(item, point)));
+
+export function LayerHighlight()
+{
+    const id = useEditor((state) => state.highlighted), { items } = usePage(), at = useToScreen();
+    useSyncExternalStore(watchLetters, lettersVersion, () => 0);
+    const item = id && items.find((one) => one.id === id);
+    if (!item || item.hidden) return null;
+    const d = `M${line(frameOf(item, at))}Z`;
+    return (
+        <g data-highlight={id} pointerEvents="none" strokeLinejoin="round" aria-hidden="true">
+            <path d={d} stroke="#fff" strokeWidth={4} fill="none" />
+            <path d={d} stroke={BLUE} strokeWidth={2} fill={BLUE} fillOpacity={0.08} />
+        </g>
+    );
+}
 
 // 裁切线、安全线，易拉架还有卷进底座的那一截
 export function Guides({ standee }: { standee: boolean })
@@ -81,7 +97,7 @@ export function Selection({ big }: { big: boolean })
     const free = shown.filter(({ locked }) => !locked), one = shown.length === 1 ? shown[0] : null;
     const turn = one?.turn ?? 0;
     const box: Point[] = one
-        ? corners(one.width, heightOf(one)).map((point) => at(toPaper(one, point)))
+        ? frameOf(one, at)
         : (({ left, top, right, bottom }) => ([[left, top], [right, top], [right, bottom], [left, bottom]] as Point[]).map(at))(unite(shown.map(boxOf)));
     const [a, b, c, d] = box, mix = (p: Point, q: Point, k: number): Point => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k];
     const place = ([x, y]: Handle) => mix(mix(a, b, (x + 1) / 2), mix(d, c, (x + 1) / 2), (y + 1) / 2);
@@ -98,7 +114,7 @@ export function Selection({ big }: { big: boolean })
     return (
         <g>
             <g pointerEvents="none" fill="none" stroke={BLUE}>
-                {!one && shown.map((item) => <path key={item.id} d={`M${line(corners(item.width, heightOf(item)).map((point) => at(toPaper(item, point))))}Z`} strokeWidth={1} opacity={0.6} />)}
+                {!one && shown.map((item) => <path key={item.id} d={`M${line(frameOf(item, at))}Z`} strokeWidth={1} opacity={0.6} />)}
                 <path d={`M${line(box)}Z`} strokeWidth={free.length ? 2 : 1.5} strokeDasharray={free.length ? undefined : "5 4"} />
                 {snaps}
             </g>

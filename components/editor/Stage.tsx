@@ -8,7 +8,7 @@ import { cutPath } from "@/lib/design/shapes";
 import { cn } from "@/lib/utils";
 import { Gestures } from "./gestures";
 import { GroundView, ItemView } from "./ItemView";
-import { Cropping, Guides, Marquee, Selection, Typing } from "./Overlay";
+import { Cropping, Guides, LayerHighlight, Marquee, Selection, Typing } from "./Overlay";
 
 const RULER = 22;
 const STEPS = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
@@ -117,6 +117,7 @@ export function Stage({ phone, pad, className, children }: { phone: boolean; pad
                         {items.map((item) => <ItemView key={item.id} item={item} />)}
                     </g>
                     {guides && <Guides standee={store.product.piece === "standee"} />}
+                    <LayerHighlight />
                     {marquee && <Marquee box={marquee} />}
                     <Selection big={phone} />
                     <Cropping big={phone} />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { Icon } from "@/components/Icon";
 import { Button } from "@/components/ui/button";
 import { useWords } from "@/components/WordsProvider";
@@ -16,10 +16,19 @@ function Layer({ item, name, at, count, phone }: { item: Item; name: string; at:
 {
     const store = useStore(), t = useWords("editor"), on = useEditor((state) => state.picked.includes(item.id));
     const row = useRef<HTMLLIElement>(null), high = phone ? "h-12" : "h-11";
+    const highlight = () => store.set({ highlighted: item.id });
+    const clear = useCallback(() =>
+    {
+        if (store.state.highlighted === item.id) store.set({ highlighted: null });
+    }, [store, item.id]);
+
+    // 切面、删除对象或收起图层时，这一行消失了，鼠标不会发出离开事件
+    useEffect(() => clear, [clear]);
 
     // 换次序时这一行会在页面里搬家，所以由窗口来听
     const drag = ({ pointerId, clientY }: React.PointerEvent) =>
     {
+        clear();
         const tag = `#layer${++drags}`, size = row.current!.offsetHeight;
         const move = (event: PointerEvent) =>
         {
@@ -39,7 +48,14 @@ function Layer({ item, name, at, count, phone }: { item: Item; name: string; at:
         window.addEventListener("pointercancel", stop);
     };
     return (
-        <li ref={row} className={cn("group flex items-center rounded-work", on ? "bg-work-pick text-work-blue" : "hover:bg-work-tile")}>
+        <li
+            ref={row}
+            onPointerEnter={(event) => { if (event.pointerType === "mouse" && !event.buttons) highlight(); }}
+            onPointerLeave={clear}
+            onFocus={(event) => { if (event.target.matches(":focus-visible")) highlight(); }}
+            onBlur={(event) => { if (!event.currentTarget.matches(":hover")) clear(); }}
+            className={cn("group flex items-center rounded-work", on ? "bg-work-pick text-work-blue" : "hover:bg-work-tile")}
+        >
             <Button
                 variant="bare"
                 size="bare"

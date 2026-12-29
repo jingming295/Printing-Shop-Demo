@@ -32,6 +32,7 @@ export interface EditorState
     saving: "new" | "waiting" | "saved" | "failed";
     page: number;
     picked: string[];
+    highlighted: string | null; // 图层列表里指着的对象，不改变选择
     typing: string | null; // 正在画面上打字的那个
     cropping: string | null;
     drawer: Drawer | null;
@@ -112,6 +113,7 @@ export class EditorStore
             saving: design ? "saved" : "new",
             page: 0,
             picked: [],
+            highlighted: null,
             typing: null,
             cropping: null,
             drawer: null,
@@ -496,14 +498,13 @@ export class EditorStore
         window.clearTimeout(this.timer);
         const { doc, title } = this.state, id = this.state.id ?? makeId();
         const design = (preview?: string): Design => ({ id, product: this.product.id, title: title.trim() || this.titleOf(doc.template), doc, preview, made: this.made, changed: Date.now() });
-        const isNew = !this.state.id;
-        if (isNew) this.set({ id });
+        this.set({ id, saving: "waiting" });
         const kept = await saveDesign(design(this.preview));
         // 先存内容，再画小图；画的时候又改了就留给下一次
         this.preview = await paintSmall(doc).catch(() => this.preview);
         if (this.state.doc !== doc || this.state.title !== title) return id;
-        await saveDesign(design(this.preview));
-        this.set({ saving: kept ? "saved" : "failed" });
+        const withPreview = await saveDesign(design(this.preview));
+        if (this.state.doc === doc && this.state.title === title) this.set({ saving: kept || withPreview ? "saved" : "failed" });
         return id;
     }
 }
