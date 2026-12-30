@@ -11,6 +11,7 @@ export const common: Common = {
     skip: "Terus ke kandungan",
     language: "Bahasa",
     templates: "Templat",
+    templatePicture: "Template @: #",
     products: "Produk",
     editor: "Editor",
     how: "Cara guna",

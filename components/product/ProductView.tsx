@@ -101,7 +101,7 @@ interface ProductViewProps
 export function ProductView({ id, about, ask, answer, designs = [], flat }: ProductViewProps)
 {
     const t = useWords("product");
-    const { size, paper, least, ready } = useWords("common");
+    const { size, paper, least, ready, templatePicture } = useWords("common");
     const lang = useLang();
     const product = useShop((shop) => shop.products.find((item) => item.id === id));
     const loaded = useShop((shop) => shop.ready);
@@ -117,6 +117,7 @@ export function ProductView({ id, about, ask, answer, designs = [], flat }: Prod
     const own = PRODUCTS.find((item) => item.id === product.id)?.picture !== product.picture;
     const found = usable.findIndex((item) => item.id === (picked ?? `goat-${goat}`)), at = found < 0 && !own ? 0 : found;
     const design: Design | undefined = usable[at];
+    const pictureOf = (item: Design) => fill(templatePicture, item.name, name);
     const pickName = product.id === "angpao" ? t.pickGoat : t.pick;
     const paperSize = designSize(product);
     const rules = printRules(paperSize.width, paperSize.height);
@@ -145,7 +146,7 @@ export function ProductView({ id, about, ask, answer, designs = [], flat }: Prod
                 <div>
                     <div className={cn("ink relative", TONE_CLASS[product.tone], !design && "product-hero")}>
                         {design
-                            ? <DesignHero designs={usable} at={at} piece={product.piece} alt={`${name}: ${design.name}`} />
+                            ? <DesignHero designs={usable} at={at} piece={product.piece} alt={pictureOf} />
                             : <div style={{ "--ratio": ratioOf(product.picture) } as React.CSSProperties}><ProductPicture picture={product.picture} alt={name} eager sizes="(max-width: 1060px) 94vw, 54vw" /></div>}
                     </div>
                     {design && (
@@ -167,7 +168,7 @@ export function ProductView({ id, about, ask, answer, designs = [], flat }: Prod
                             <OneOf value={design?.id ?? ""} onValueChange={setPicked} aria-label={pickName} className={cn("-mx-1.5 grid grid-cols-6 items-end gap-0.5", product.piece === "card" && "max-xs:grid-cols-3")}>
                                 {usable.map((item) => (
                                     <Toggle key={item.id} value={item.id} aria-label={item.name} className="pb-px transition-transform duration-250 hover:-translate-y-1.5 aria-pressed:shadow-[inset_0_-3px_0_var(--color-red)] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
-                                        <NamedPicture src={item.src} names={item.names} sizes="(max-width: 480px) 32vw, (max-width: 1060px) 16vw, 7vw" />
+                                        <NamedPicture src={item.src} names={item.names} alt={pictureOf(item)} quiet sizes="(max-width: 480px) 32vw, (max-width: 1060px) 16vw, 7vw" />
                                     </Toggle>
                                 ))}
                             </OneOf>

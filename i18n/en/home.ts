@@ -1,6 +1,6 @@
 export const home = {
-    title: "Print your own shop name on seven products | ByteSphere demo print shop",
-    description: "An online print shop demo for all of Malaysia. Put your shop's name on stickers, business cards, red packets, Raya packets, flyers, posters and standees, design them in the browser and keep the PDF. Free, no sign-up.",
+    title: "Design posters, stickers and sampul raya online | ByteSphere demo print shop",
+    description: "A demo print shop with free templates for posters, stickers, sampul raya and business cards. Change the words online, put in your shop's name and keep the PDF, no sign-up. For all of Malaysia, but nothing is printed or posted.",
     before: "Put",
     after: "on stickers, cards and posters.",
     lead: "Type your own name over the red one. Then finish the design in the editor and keep the PDF. It's free and there is no sign-up.",

@@ -28,15 +28,16 @@ interface PictureProps
 {
     sizes: string;
     alt?: string;
+    quiet?: boolean; // 说明只给搜索用，读屏不念：外面的链接或按钮已经有名字
     eager?: boolean; // 第一屏的图
     className?: string;
     style?: React.CSSProperties;
 }
 
-export function NamedPicture({ src, names, sizes, alt = "", eager, className, style }: PictureProps & { src: StaticImageData; names: NameSpot[] })
+export function NamedPicture({ src, names, sizes, alt = "", quiet, eager, className, style }: PictureProps & { src: StaticImageData; names: NameSpot[] })
 {
     return (
-        <span className={cn("relative block w-full", className)} style={{ aspectRatio: `${src.width} / ${src.height}`, ...style }}>
+        <span aria-hidden={quiet || undefined} className={cn("relative block w-full", className)} style={{ aspectRatio: `${src.width} / ${src.height}`, ...style }}>
             <Image src={src} alt={alt} sizes={sizes} quality={85} loading={eager ? "eager" : "lazy"} className="block size-full" />
             <LiveName names={names} width={src.width} height={src.height} />
         </span>

@@ -1,7 +1,7 @@
 export const products = {
     gallery: {
-        title: "Print templates for your shop | ByteSphere demo",
-        description: "Browse ready-to-edit designs for stickers, business cards, red packets, Raya packets, flyers, posters and standees. Try your shop name and open a template in the editor.",
+        title: "Poster, sticker and sampul raya templates to edit online | ByteSphere demo",
+        description: "Free templates from a demo print shop. Edit a poster, sticker or sampul raya in the browser, put in your shop's name and keep the PDF. Business cards, red packets, flyers and standees too. Nothing is printed.",
         heading: "Pick a template",
         lead: "Try your shop name on the designs. Pick one to edit the text, colours and pictures.",
         filter: "Filter templates by product",

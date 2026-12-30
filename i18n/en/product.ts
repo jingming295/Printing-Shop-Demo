@@ -48,8 +48,8 @@ export type Product = typeof product;
 // 每个产品自己的文字。只在服务端用，页面只拿自己那一份
 export const items = {
     stickers: {
-        title: "Custom stickers with your shop name | ByteSphere demo print shop",
-        description: "Waterproof vinyl stickers on A3 sheets, #. Design one sticker in the browser and see how many fit on a sheet. Demo shop for all of Malaysia, nothing is charged.",
+        title: "Sticker design online with your own shop name | ByteSphere demo print shop",
+        description: "Sticker templates from a demo print shop: badges, jar labels, thank-you stickers. Put in your shop's name in the browser, see how many fit on an A3 sheet and keep the PDF, free. Nothing is printed.",
         about: "Design one sticker, and it repeats until the A3 sheet is full. Waterproof vinyl, good for jars, bottles and windows.",
         ask: "How many stickers are on a sheet?",
         answer: "At 60 × 60 mm, 24 stickers fit on one A3 sheet. Every sticker is cut out lightly, so you peel them off one by one.",
@@ -69,8 +69,8 @@ export const items = {
         answer: "Yes. The editor has a front and a back, and shows where the flap folds.",
     },
     "sampul-raya": {
-        title: "Custom Raya packets (sampul raya) | ByteSphere demo print shop",
-        description: "Raya packets with your name, 79 × 154 mm on linen paper, #. Lanterns, ketupat and your own words, designed in the browser. Demo shop for all of Malaysia.",
+        title: "Sampul raya templates with your own name | ByteSphere demo print shop",
+        description: "Raya packet (sampul raya) templates from a demo print shop, with lanterns, ketupat, moon and star. Put in your family's or shop's name, write your own greeting in the browser and keep the PDF, free. Nothing is printed.",
         about: "An arch, lanterns and ketupat, with your name at the foot. Linen paper that you can feel between your fingers.",
         ask: "When should I order for Raya?",
         answer: "Raya 2027 falls around 10 March. A real shop would want your design about three weeks before.",
@@ -83,8 +83,8 @@ export const items = {
         answer: "Yes. The editor has a front and a back, and the sample price is the same.",
     },
     posters: {
-        title: "A2 posters with your own design | ByteSphere demo print shop",
-        description: "A2 posters, 420 × 594 mm on 180 gsm photo paper, #. Start from a kite or a goat poster, change the words in the browser and keep the PDF. Demo shop for all of Malaysia.",
+        title: "Poster design online with ready A2 templates | ByteSphere demo print shop",
+        description: "A2 poster templates from a demo print shop: kites, a festival, a swimming class or a Goat year sale. Change the words, colours and pictures in the browser and keep the PDF, free. Nothing is printed.",
         about: "Big enough to read from across the street. 180 gsm photo paper, so the colours stay deep.",
         ask: "How big does a photo have to be?",
         answer: "For the whole poster, about 2,520 × 3,540 pixels. Most phones take bigger photos. The editor warns you when one is too small.",

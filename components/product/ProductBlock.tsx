@@ -17,7 +17,7 @@ interface ProductBlockProps
     style?: React.CSSProperties;
 }
 
-// 一个产品，一块墨色。整块都是链接
+// 一个产品，一块墨色。整块都是链接，图的说明只给搜索用，不然产品名会念两遍
 export function ProductBlock({ product, sizes, withSize, eager, style }: ProductBlockProps)
 {
     const lang = useLang();
@@ -27,8 +27,8 @@ export function ProductBlock({ product, sizes, withSize, eager, style }: Product
             className={cn("block-link ink", TONE_CLASS[product.tone], isTall(product.picture) && "block-tall")}
             style={{ ...blockStyle(product.picture), ...style }}
         >
-            <span className="block-picture">
-                <ProductPicture picture={product.picture} sizes={sizes} eager={eager} />
+            <span aria-hidden="true" className="block-picture">
+                <ProductPicture picture={product.picture} alt={product.name[lang]} sizes={sizes} eager={eager} />
             </span>
             <span className="block-label figures">
                 <b>{product.name[lang]}</b>

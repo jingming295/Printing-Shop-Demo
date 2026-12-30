@@ -9,6 +9,7 @@ export const common = {
     skip: "Skip to the content",
     language: "Language",
     templates: "Templates",
+    templatePicture: "@: # template",
     products: "Products",
     editor: "Editor",
     how: "How it works",

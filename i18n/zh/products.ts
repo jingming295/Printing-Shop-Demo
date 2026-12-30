@@ -2,8 +2,8 @@ import type { Products } from "../en/products";
 
 export const products: Products = {
     gallery: {
-        title: "印刷模板中心｜ByteSphere 示范网店",
-        description: "浏览贴纸、名片、红包封、青包、传单、海报和易拉架模板。先试试自己的店名，再进编辑器修改文字、颜色和图片。",
+        title: "海报、贴纸和青包模板，换上你的店名 | ByteSphere 示范网店",
+        description: "示范印刷网店的免费模板。挑一个海报、贴纸或青包，在浏览器里改字、颜色和图片，放上店名，留下 PDF。也有名片、红包封、传单和易拉架。不会真的印。",
         heading: "挑一个模板",
         lead: "先看看印上店名的效果。选好模板，就能改文字、颜色和图片。",
         filter: "按产品筛选模板",

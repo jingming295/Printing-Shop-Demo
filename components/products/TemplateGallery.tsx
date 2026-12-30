@@ -29,7 +29,7 @@ export function TemplateGallery({ designs }: { designs: Record<string, Design[]>
 {
     const lang = useLang();
     const { gallery: t, all } = useWords("products");
-    const { templates, products: label } = useWords("common");
+    const { templates, templatePicture, products: label } = useWords("common");
     const wanted = useQuery("product");
     const products = useShop((shop) => shop.products).filter((p) => p.shown && isPreset(p) && designs[p.id]?.some(({ base }) => fitsTemplate(p, base)));
     const selected = products.find((p) => p.id === wanted);
@@ -72,6 +72,8 @@ export function TemplateGallery({ designs }: { designs: Record<string, Design[]>
                             <NamedPicture
                                 src={design.src}
                                 names={design.names}
+                                alt={fill(templatePicture, design.name, product.name[lang])}
+                                quiet
                                 eager={i < 4}
                                 sizes="(max-width: 820px) 44vw, (max-width: 1060px) 30vw, 320px"
                                 className="resting absolute shrink-0 motion-safe:transition-transform motion-safe:group-hover:-translate-y-1.5 motion-safe:group-focus-visible:-translate-y-1.5"

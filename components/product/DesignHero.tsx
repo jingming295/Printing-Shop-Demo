@@ -21,16 +21,17 @@ const STICKER: Hero = { height: 75, main: [17, -11, 66], before: [-1, 27, 46, -1
 const STAND: Hero = { height: 77, main: [32, -9.5, 36], before: [6.5, 4.8, 28.5], after: [65, 4.8, 28.5] };
 const HEROES: Record<Product["piece"], Hero> = { sheet: STICKER, card: CARD, packet: PACKET, flyer: SHEET, poster: SHEET, standee: STAND, piece: SHEET };
 
-// 三张叠着放：中间是挑中的，后面露出前后两张。手机上整组放大一点
-export function DesignHero({ designs, at, piece, alt }: { designs: Design[]; at: number; piece: Product["piece"]; alt: string })
+// 三张叠着放：中间是挑中的，后面露出前后两张，读屏只念中间的。手机上整组放大一点
+export function DesignHero({ designs, at, piece, alt }: { designs: Design[]; at: number; piece: Product["piece"]; alt: (design: Design) => string })
 {
     const { height, main, before, after } = HEROES[piece];
     const near = (step: number) => designs[(at + step + designs.length) % designs.length];
-    const place = ({ src, names }: Design, [left, top, width, turn]: Spot, front = false) => (
+    const place = (design: Design, [left, top, width, turn]: Spot, front = false) => (
         <NamedPicture
-            src={src}
-            names={names}
-            alt={front ? alt : ""}
+            src={design.src}
+            names={design.names}
+            alt={alt(design)}
+            quiet={!front}
             sizes={`(max-width: 1060px) ${Math.round(width * 0.94)}vw, ${Math.round(width * 0.54)}vw`}
             eager
             className="absolute"

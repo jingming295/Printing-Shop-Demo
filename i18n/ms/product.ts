@@ -47,8 +47,8 @@ export const product: Product = {
 
 export const items: Items = {
     stickers: {
-        title: "Sticker dengan nama kedai anda | Kedai cetak demo ByteSphere",
-        description: "Sticker vinil kalis air pada helaian A3, #. Reka satu sticker dalam pelayar dan lihat berapa yang muat sehelai. Kedai demo untuk seluruh Malaysia, tiada bayaran.",
+        title: "Design sticker sendiri dengan nama kedai anda | Kedai cetak demo ByteSphere",
+        description: "Contoh sticker daripada kedai cetak demo: lencana, label balang, sticker terima kasih. Edit dalam pelayar, letak nama kedai anda, lihat berapa yang muat sehelai A3 dan simpan PDF, percuma. Tiada cetakan sebenar.",
         about: "Reka satu sticker, dan ia berulang sampai helaian A3 penuh. Vinil kalis air, sesuai untuk balang, botol dan cermin.",
         ask: "Berapa sticker dalam sehelai?",
         answer: "Pada saiz 60 × 60 mm, 24 sticker muat pada sehelai A3. Setiap sticker dipotong halus, jadi boleh ditanggalkan satu demi satu.",
@@ -68,8 +68,8 @@ export const items: Items = {
         answer: "Boleh. Editor ada muka depan dan belakang, dan tunjuk di mana penutup dilipat.",
     },
     "sampul-raya": {
-        title: "Sampul raya dengan nama anda | Kedai cetak demo ByteSphere",
-        description: "Sampul raya dengan nama anda, 79 × 154 mm atas kertas linen, #. Pelita, ketupat dan ucapan sendiri, direka dalam pelayar. Kedai demo untuk seluruh Malaysia.",
+        title: "Template sampul raya dengan nama sendiri | Kedai cetak demo ByteSphere",
+        description: "Template sampul duit raya daripada kedai cetak demo, dengan pelita, ketupat, bulan dan bintang. Letak nama keluarga atau kedai anda, tulis ucapan sendiri dalam pelayar dan simpan PDF, percuma. Tiada cetakan sebenar.",
         about: "Gerbang, tanglung dan ketupat, dengan nama anda di bawah. Kertas linen yang terasa di hujung jari.",
         ask: "Bila patut pesan untuk Raya?",
         answer: "Raya 2027 jatuh sekitar 10 Mac. Kedai sebenar perlukan reka bentuk anda kira-kira tiga minggu sebelum itu.",
@@ -82,8 +82,8 @@ export const items: Items = {
         answer: "Boleh. Editor ada muka depan dan belakang, dan harga contohnya sama.",
     },
     posters: {
-        title: "Poster A2 dengan reka bentuk sendiri | Kedai cetak demo ByteSphere",
-        description: "Poster A2, 420 × 594 mm atas kertas foto 180 gsm, #. Mula dengan poster wau atau kambing, tukar tulisan dalam pelayar dan simpan PDF. Kedai demo untuk seluruh Malaysia.",
+        title: "Contoh design poster A2 yang boleh diedit | Kedai cetak demo ByteSphere",
+        description: "Template poster A2 daripada kedai cetak demo: wau, pesta, kelas renang atau Jualan Tahun Kambing. Tukar tulisan, warna dan gambar dalam pelayar, kemudian simpan PDF, percuma. Tiada cetakan sebenar.",
         about: "Cukup besar untuk dibaca dari seberang jalan. Kertas foto 180 gsm, jadi warnanya pekat.",
         ask: "Foto perlu sebesar mana?",
         answer: "Untuk seluruh poster, kira-kira 2,520 × 3,540 piksel. Kebanyakan telefon ambil foto lebih besar. Editor beri amaran kalau terlalu kecil.",

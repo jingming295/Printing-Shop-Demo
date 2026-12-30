@@ -35,7 +35,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">)
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
             <Opening />
             <EditorPreview t={home} lang={lang} />
-            <Goats t={home} names={common.goats} />
+            <Goats t={home} common={common} lang={lang} />
             <Steps t={home} />
             <Delivery />
         </WordsProvider>
