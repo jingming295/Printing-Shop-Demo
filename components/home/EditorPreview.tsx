@@ -43,7 +43,7 @@ export function EditorPreview({ t, lang }: { t: Texts["home"]; lang: Lang })
                     <LiveName names={ON_WIDE} width={1440} height={900} />
                 </span>
                 <span className="relative block sm:hidden">
-                    <Image src={PHONE[lang]} alt={t.editorPicture} sizes="88vw" quality={85} className="block h-auto w-full" />
+                    <Image src={PHONE[lang]} alt={t.editorPhonePicture} sizes="88vw" quality={85} className="block h-auto w-full" />
                     <LiveName names={ON_PHONE} width={390} height={684} />
                 </span>
             </PageLink>

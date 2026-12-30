@@ -10,6 +10,7 @@ export const home: Home = {
     editor: "就在这里设计",
     editorLead: "看得到纸会裁到哪里，照片太小会提醒你。做到哪，存到哪。",
     editorPicture: "编辑器里打开了一张风筝海报，左边是贴纸，右边是图层",
+    editorPhonePicture: "手机上的编辑器打开了一张风筝海报，海报上有一个榴梿贴纸，下面是更多贴纸",
     openPicture: "用这张海报打开编辑器",
     goats: "挑一只羊",
     goatsLead: "2027 年 2 月 6 日是羊年初一。六款红包封，都写着你的店名。",

@@ -8,6 +8,7 @@ export const home = {
     editor: "Design it right here.",
     editorLead: "You see where the paper gets cut, and small photos get a warning. Your work saves itself.",
     editorPicture: "The editor with a kite poster open, stickers on the left and layers on the right",
+    editorPhonePicture: "The editor on a phone with a kite poster open, a durian sticker on it and more stickers below",
     openPicture: "Open the editor with this poster",
     goats: "Pick a goat",
     goatsLead: "Goat year starts on 6 February 2027. Six red packets, each with your name on it.",

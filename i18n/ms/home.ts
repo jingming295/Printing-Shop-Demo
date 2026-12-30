@@ -10,6 +10,7 @@ export const home: Home = {
     editor: "Reka terus di sini.",
     editorLead: "Anda nampak garis potong, dan ada amaran kalau foto terlalu kecil. Kerja anda disimpan secara automatik.",
     editorPicture: "Editor dengan poster wau, sticker di kiri dan lapisan di kanan",
+    editorPhonePicture: "Editor di telefon dengan poster wau, sticker durian pada poster dan sticker lain di bawah",
     openPicture: "Buka editor dengan poster ini",
     goats: "Pilih kambing anda",
     goatsLead: "Tahun Kambing bermula pada 6 Februari 2027. Enam sampul angpau, semuanya dengan nama anda.",
