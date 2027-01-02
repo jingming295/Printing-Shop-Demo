@@ -32,8 +32,8 @@ SEMVER = re.compile(
     r"(?P<minor>0|[1-9][0-9]*)\."
     r"(?P<patch>0|[1-9][0-9]*)"
     r"(?:-(?P<prerelease>"
-    r"(?:0|[1-9][0-9]*|[0-9A-Za-z-]*[A-Za-z-][0-9A-Za-z-]*)"
-    r"(?:\.(?:0|[1-9][0-9]*|[0-9A-Za-z-]*[A-Za-z-][0-9A-Za-z-]*))*"
+    r"(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)"
+    r"(?:\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*"
     r"))?"
     r"(?:\+(?P<build>[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?\Z"
 )
@@ -109,7 +109,7 @@ class Scan(NamedTuple):
 
 def parse_toml(text: str, source: Path | str) -> dict:
     try:
-        return tomllib.loads(text)
+        return tomllib.loads(text.removeprefix("\ufeff"))
     except tomllib.TOMLDecodeError as error:
         raise Exception(f"cannot parse TOML {source}: {error}") from error
 
@@ -131,7 +131,7 @@ def parse_bmod_file(path: Path, raw: bytes) -> ParsedFile:
     version predates. Neither may stop a skill from installing.
     """
     try:
-        source = raw.decode("utf-8")
+        source = raw.decode("utf-8-sig")
     except UnicodeError as error:
         raise Exception(f"invalid bmod file {path}: {error}") from error
     data = parse_toml(source, path)
@@ -481,7 +481,8 @@ def skill_path(skills: Path | dict[str, Path], name: str) -> Path | None:
 
 def requirement_check(skills: Path | dict[str, Path], requirement: Requirement) -> tuple[str | None, str | None]:
     """Why a requirement is unmet, with the version found. The state is None when it is met."""
-    if skill_path(skills, requirement.skill) is None:
+    folder = skill_path(skills, requirement.skill)
+    if folder is None or not is_skill(folder):
         return "missing", None
     if requirement.version is None:
         return None, None
@@ -614,7 +615,7 @@ def compare_prerelease(left: tuple[str, ...] | None, right: tuple[str, ...] | No
 
 
 def is_skill(folder: Path) -> bool:
-    return (folder / "SKILL.md").exists() or (folder / MANIFEST_NAME).exists()
+    return (folder / "SKILL.md").is_file() or (folder / MANIFEST_NAME).is_file()
 
 
 def grouped(folder: Path) -> list[Path]:
@@ -650,7 +651,7 @@ def scan(roots: list[Path]) -> Scan:
             try:
                 if not manifest.is_file():
                     continue
-                data = tomllib.loads(manifest.read_text(encoding="utf-8"))
+                data = tomllib.loads(manifest.read_text(encoding="utf-8-sig"))
             except (OSError, UnicodeError, tomllib.TOMLDecodeError) as error:
                 problems.append(manifest_problem(folder, f"cannot use {manifest}: {error}"))
                 continue

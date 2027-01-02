@@ -155,7 +155,7 @@ def record_file(
     folder = module.folder
     path = folder / ROSTER_NAME
     try:
-        data = tomllib.loads(read_document(path, folder).decode("utf-8"))
+        data = tomllib.loads(read_document(path, folder).decode("utf-8-sig"))
     except (OSError, ValueError, UnicodeError, tomllib.TOMLDecodeError) as error:
         problems.append({"kind": "roster", "skill": folder.name, "problem": f"{path}: {error}"})
         return
@@ -210,7 +210,12 @@ def agent_identity(skill_dir: Path, project_root: Path | None) -> dict[str, str]
         return {}
     if not isinstance(agent, dict):
         return {}
-    return {field: agent[field] for field in AGENT_FIELDS if isinstance(agent.get(field), str) and agent[field]}
+    # An explicit empty icon disables the roster default.
+    return {
+        field: agent[field]
+        for field in AGENT_FIELDS
+        if isinstance(agent.get(field), str) and (field == "icon" or agent[field])
+    }
 
 
 def add_group(
