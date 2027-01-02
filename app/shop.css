@@ -55,6 +55,48 @@
     pointer-events: auto;
   }
 
+  /* 首页主标题叠放可见文本层与输入框：平时看文本层，聚焦切回输入框 */
+  .shop-name-wrap {
+    display: inline-grid;
+    vertical-align: baseline;
+    line-height: 1.02;
+  }
+
+  .shop-name-wrap > .shop-name {
+    grid-area: 1 / 1;
+  }
+
+  .shop-name-view {
+    display: flex;
+    align-items: center;
+    border-bottom-color: transparent;
+    line-height: normal;
+    white-space: pre;
+    overflow: clip;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .shop-name-wrap > input.shop-name {
+    color: transparent;
+  }
+
+  .shop-name-wrap > input.shop-name::placeholder {
+    color: transparent;
+  }
+
+  .shop-name-wrap:focus-within > input.shop-name {
+    color: var(--color-red);
+  }
+
+  .shop-name-wrap:focus-within > input.shop-name::placeholder {
+    color: rgb(203 59 39 / 0.45);
+  }
+
+  .shop-name-wrap:focus-within > .shop-name-view {
+    visibility: hidden;
+  }
+
   .under:hover {
     text-decoration-line: underline;
     text-decoration-thickness: 2px;

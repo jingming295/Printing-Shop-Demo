@@ -21,7 +21,7 @@ export function Opening()
         <section className="opening">
             <div className="opening-words">
                 <h1>
-                    {t.before}&#8203; <ShopNameInput longest={6.2} />&#8203; {t.after}
+                    {t.before}&#8203; <ShopNameInput longest={6.2} inHeading />&#8203; {t.after}
                 </h1>
                 <p className="lines-pre">{t.lead}</p>
                 <PageLink

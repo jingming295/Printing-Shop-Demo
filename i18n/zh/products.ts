@@ -11,7 +11,7 @@ export const products: Products = {
         count: "共 # 个模板",
         empty: "目前没有适合在售产品的模板。",
     },
-    title: "贴纸、名片、红包封、青包、传单、海报、易拉架价目表 | ByteSphere 示范网店",
+    title: "贴纸、名片、海报、红包封价目表 | ByteSphere 示范网店",
     description: "示范印刷网店的全部产品：尺寸、纸张、最少数量和马币价钱。挑一样，放上你的店名，在浏览器里设计。送到全马各州，数字只是示例。",
     heading: "想印什么？",
     try: "图上都是你的店名：",

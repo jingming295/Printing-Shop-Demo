@@ -1,8 +1,8 @@
 import type { Home } from "../en/home";
 
 export const home: Home = {
-    title: "Design poster, sticker dan sampul raya online | Kedai cetak demo ByteSphere",
-    description: "Kedai cetak demo dengan template percuma untuk poster, sticker, sampul raya dan kad nama. Tukar tulisan secara online, letak nama kedai anda dan simpan PDF, tak perlu daftar. Untuk seluruh Malaysia, tetapi tiada cetakan sebenar.",
+    title: "Design poster, sticker dan sampul raya | Demo ByteSphere",
+    description: "Kedai cetak demo Malaysia dengan template percuma poster, sticker dan sampul raya. Edit online dengan nama kedai anda dan simpan PDF. Tiada cetakan sebenar.",
     before: "Letak",
     after: "pada sticker, kad dan poster.",
     lead: "Taip nama anda di atas nama merah. Kemudian siapkan reka bentuk dalam editor dan simpan PDF. Percuma, tak perlu daftar.",

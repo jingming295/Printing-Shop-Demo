@@ -1,6 +1,6 @@
 export const about = {
     title: "About this demo print shop | ByteSphere",
-    description: "What works in this demo print shop and what never happens: the editor, the PDF, the bill and the seller view are real, printing, payment and delivery are not. Your designs and orders stay in your browser.",
+    description: "In this demo print shop, the editor, PDF, bill and seller view work; printing, payment and delivery never happen. Everything stays in your browser.",
     heading: "A print shop that prints nothing",
     lead: "ByteSphere built it to show what an online print shop can do.",
     play: "Try every button. You can't break anything.",

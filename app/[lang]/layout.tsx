@@ -6,7 +6,7 @@ import { Analytics } from "@/components/site/Analytics";
 import { PageTransition } from "@/components/site/PageTransition";
 import { StoreKeeper } from "@/components/site/StoreKeeper";
 import { WordsProvider } from "@/components/WordsProvider";
-import { SITE_NAME, SITE_URL } from "@/config/site";
+import { SITE_NAMES, SITE_URL } from "@/config/site";
 import { getTexts } from "@/i18n";
 import { PRELOAD, PRELOAD_ZH } from "@/lib/fonts.generated";
 import { HTML_LANG, LANGS, type Lang } from "@/lib/lang";
@@ -15,12 +15,17 @@ export const dynamicParams = false;
 
 export const generateStaticParams = () => LANGS.map((lang) => ({ lang }));
 
-export const metadata: Metadata = {
-    metadataBase: new URL(SITE_URL),
-    title: SITE_NAME,
-    applicationName: SITE_NAME,
-    formatDetection: { telephone: false, address: false, email: false },
-};
+export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata>
+{
+    const lang = (await params).lang as Lang;
+    const name = SITE_NAMES[lang];
+    return {
+        metadataBase: new URL(SITE_URL),
+        title: name,
+        applicationName: name,
+        formatDetection: { telephone: false, address: false, email: false },
+    };
+}
 
 export const viewport: Viewport = { themeColor: "#cb3b27" };
 

@@ -5,7 +5,7 @@ import { Goats } from "@/components/home/Goats";
 import { Opening } from "@/components/home/Opening";
 import { Steps } from "@/components/home/Steps";
 import { WordsProvider } from "@/components/WordsProvider";
-import { SITE_NAME } from "@/config/site";
+import { SITE_NAMES } from "@/config/site";
 import { getTexts } from "@/i18n";
 import { HTML_LANG, type Lang } from "@/lib/lang";
 import { fullUrl, pageMetadata } from "@/lib/metadata";
@@ -23,7 +23,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">)
     const jsonLd = {
         "@context": "https://schema.org",
         "@type": "WebSite",
-        name: SITE_NAME,
+        name: SITE_NAMES[lang],
         description: home.description,
         url: fullUrl(lang, "/"),
         inLanguage: HTML_LANG[lang],

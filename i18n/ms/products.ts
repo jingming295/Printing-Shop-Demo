@@ -2,8 +2,8 @@ import type { Products } from "../en/products";
 
 export const products: Products = {
     gallery: {
-        title: "Template poster, sticker dan sampul raya yang boleh diedit | Demo ByteSphere",
-        description: "Template percuma daripada kedai cetak demo. Edit poster, sticker atau sampul raya terus dalam pelayar, letak nama kedai anda dan simpan PDF. Kad nama, sampul angpau, risalah dan bunting pun ada. Tiada cetakan sebenar.",
+        title: "Template poster, sticker dan sampul raya | Demo ByteSphere",
+        description: "Template percuma daripada kedai cetak demo. Edit poster, sticker atau sampul raya dalam pelayar, letak nama kedai anda dan simpan PDF. Tiada cetakan sebenar.",
         heading: "Pilih templat",
         lead: "Cuba nama kedai anda pada templat. Pilih satu untuk menukar teks, warna dan gambar.",
         filter: "Tapis templat mengikut produk",
@@ -11,8 +11,8 @@ export const products: Products = {
         count: "# templat",
         empty: "Tiada templat untuk produk yang tersedia sekarang.",
     },
-    title: "Harga sticker, kad nama, sampul, risalah, poster dan bunting | Demo ByteSphere",
-    description: "Semua produk kedai cetak demo dengan saiz, kertas, pesanan minimum dan harga dalam ringgit. Pilih satu, letak nama anda dan reka dalam pelayar. Penghantaran ke seluruh Malaysia, sebagai angka contoh.",
+    title: "Harga sticker, kad nama dan poster | Demo ByteSphere",
+    description: "Semua produk kedai cetak demo dengan saiz, kertas, pesanan minimum dan harga contoh RM. Pilih satu, letak nama anda dan reka dalam pelayar. Tiada cetakan.",
     heading: "Pilih apa yang nak dicetak",
     try: "Semua gambar guna nama anda:",
     kinds: "Jenis produk",

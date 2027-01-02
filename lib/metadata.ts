@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SITE_NAME, SITE_URL } from "@/config/site";
+import { SITE_NAMES, SITE_URL } from "@/config/site";
 import { HTML_LANG, LANGS, link, type Lang } from "@/lib/lang";
 
 export const fullUrl = (lang: Lang, path: string) => SITE_URL + link(lang, path).replace(/^\/$/, "");
@@ -25,7 +25,7 @@ export function pageMetadata(lang: Lang, path: string, { title, description }: P
         title,
         description,
         alternates: { canonical: url, languages: languageUrls(path) },
-        openGraph: { title, description, url, siteName: SITE_NAME, locale: HTML_LANG[lang].replace("-Hans", "").replace("-", "_"), type: "website", images },
+        openGraph: { title, description, url, siteName: SITE_NAMES[lang], locale: HTML_LANG[lang].replace("-Hans", "").replace("-", "_"), type: "website", images },
         twitter: { card: "summary_large_image", title, description, images },
     };
 }

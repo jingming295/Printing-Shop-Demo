@@ -2,7 +2,7 @@ import type { About } from "../en/about";
 
 export const about: About = {
     title: "Tentang kedai cetak demo ini | ByteSphere",
-    description: "Apa yang berfungsi dalam kedai cetak demo ini dan apa yang tak akan berlaku: editor, PDF, bil dan paparan penjual memang boleh digunakan; cetakan, bayaran dan penghantaran tidak. Reka bentuk dan pesanan kekal dalam pelayar anda.",
+    description: "Dalam kedai cetak demo ini, editor, PDF, bil dan paparan penjual berfungsi; cetakan, bayaran dan penghantaran tidak berlaku. Data kekal dalam pelayar anda.",
     heading: "Kedai cetak yang tak mencetak apa-apa",
     lead: "ByteSphere membinanya untuk tunjukkan apa yang kedai cetak online boleh buat.",
     play: "Cuba semua butang. Tak akan rosak.",

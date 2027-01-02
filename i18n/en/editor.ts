@@ -1,6 +1,6 @@
 export const editor = {
-    title: "Online editor for posters, stickers, cards and red packets | ByteSphere demo print shop",
-    description: "Design posters, flyers, stickers, business cards and red packets in the browser. Start from a ready design or your own file, check it for print and keep the PDF. A demo for all of Malaysia, no sign-up.",
+    title: "Online editor for posters and stickers | ByteSphere demo",
+    description: "Design posters, flyers, stickers, cards and packets in the browser from a template or your own file, check for print and keep the PDF. Demo shop, no sign-up.",
     heading: "Design editor",
     loading: "Opening the editor…",
     noDesign: "This design is not in this browser",

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProductView } from "@/components/product/ProductView";
 import { WordsProvider } from "@/components/WordsProvider";
-import { SITE_NAME } from "@/config/site";
+import { SITE_NAMES } from "@/config/site";
 import { PRODUCTS } from "@/constants/products";
 import { getTexts } from "@/i18n";
 import { designsOf } from "@/lib/designs";
@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata>
 export default async function ProductPage({ params }: Props)
 {
     const { lang, product, texts, item } = await find(params);
-    const steps = [[SITE_NAME, "/"], [texts.common.products, "/products"], [product.name[lang], productPath(product)]];
+    const steps = [[SITE_NAMES[lang], "/"], [texts.common.products, "/products"], [product.name[lang], productPath(product)]];
     const jsonLd = {
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",

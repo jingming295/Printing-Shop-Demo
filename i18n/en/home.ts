@@ -1,6 +1,6 @@
 export const home = {
-    title: "Design posters, stickers and sampul raya online | ByteSphere demo print shop",
-    description: "A demo print shop with free templates for posters, stickers, sampul raya and business cards. Change the words online, put in your shop's name and keep the PDF, no sign-up. For all of Malaysia, but nothing is printed or posted.",
+    title: "Design posters, stickers and sampul raya | ByteSphere demo",
+    description: "A demo print shop for Malaysia with free poster, sticker and sampul raya templates. Edit online with your shop's name and keep the PDF. Nothing is printed.",
     before: "Put",
     after: "on stickers, cards and posters.",
     lead: "Type your own name over the red one. Then finish the design in the editor and keep the PDF. It's free and there is no sign-up.",

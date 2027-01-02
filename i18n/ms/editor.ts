@@ -1,8 +1,8 @@
 import type { Editor } from "../en/editor";
 
 export const editor: Editor = {
-    title: "Editor reka bentuk poster, sticker, kad nama dan angpau | Demo kedai cetak ByteSphere",
-    description: "Reka poster, risalah, sticker, kad nama dan sampul angpau terus dalam pelayar. Mula dengan reka bentuk siap atau fail sendiri, semak untuk cetakan dan simpan PDF. Demo untuk seluruh Malaysia, tak perlu daftar.",
+    title: "Editor poster, sticker dan kad nama | Demo ByteSphere",
+    description: "Reka poster, sticker, kad nama dan angpau dalam pelayar dengan templat atau fail sendiri, semak cetak dan simpan PDF. Demo Malaysia, tak perlu daftar.",
     heading: "Editor reka bentuk",
     loading: "Membuka editor…",
     noDesign: "Reka bentuk ini tiada dalam pelayar ini",
